@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#8fbdf2">
   <title>최갱 · AI 대화방</title>
-  <link rel="stylesheet" href="./room.css?v=composer-1">
+  <link rel="stylesheet" href="./room.css?v=composer-toolbar-1">
   <script src="./attachment-archive.js?v=workbox-1" defer></script>
   <script src="./workbox.js?v=1" defer></script>
   <script src="./room.js?v=composer-1" defer></script>
@@ -50,10 +50,12 @@
       </aside>
     </div>
     <form id="composer">
-      <div class="send">
-        <button type="button" id="attach" aria-label="파일 첨부" title="사진·동영상 또는 파일 첨부">＋</button>
+      <div class="message-entry">
         <textarea id="question" name="question" aria-label="메시지" placeholder="메시지를 입력하세요…" maxlength="8000"></textarea>
-        <button type="submit" id="send" aria-label="보내기">➤</button>
+        <div class="composer-actions">
+          <button type="button" id="attach" aria-label="파일 첨부" title="사진·동영상 또는 파일 첨부">＋</button>
+          <button type="submit" id="send">전송</button>
+        </div>
       </div>
       <p id="status" role="status"></p>
       <p id="voice-status" role="status" hidden></p>
