@@ -223,7 +223,7 @@ async function restoreGitHubLogin() {
 }
 
 get("connect").onclick = () => {
-  get("room-menu").close();
+  roomMenu.hidePopover();
   const githubSession = Boolean(connection && !connection.token);
   get("settings-description").textContent = githubSession
     ? "GitHub 로그인으로 AI 서버에 연결되어 있습니다."
@@ -299,14 +299,44 @@ get("demo").onclick = () => {
 };
 get("focus-chat").onclick = () => get("question").focus();
 get("refresh").onclick = () => location.reload();
-get("open-room-menu").onclick = () => get("room-menu").showModal();
+const roomMenu = get("room-menu");
+function positionRoomMenu() {
+  const anchor = get("open-room-menu").getBoundingClientRect();
+  const screen = document.documentElement;
+  const top = Math.ceil(anchor.bottom) + 4;
+  const widthLimit = Math.max(1, screen.clientWidth - 12);
+  const heightLimit = Math.max(1, screen.clientHeight - top - 6 - 12);
+  const count = roomMenu.children.length;
+  const rowsAtFullSize = Math.max(1, Math.floor(heightLimit / 36));
+  const columns = Math.min(Math.ceil(count / rowsAtFullSize), Math.max(1, Math.floor(widthLimit / 132)));
+  const rows = Math.ceil(count / columns);
+  const rowHeight = Math.min(36, Math.floor(heightLimit / rows));
+  const width = Math.min(widthLimit, Math.max(168, columns * 148 + 12));
+  roomMenu.style.setProperty("--menu-top", top + "px");
+  roomMenu.style.setProperty("--menu-left", Math.max(6, Math.min(anchor.right - width, screen.clientWidth - width - 6)) + "px");
+  roomMenu.style.setProperty("--menu-width", width + "px");
+  roomMenu.style.setProperty("--menu-rows", rows);
+  roomMenu.style.setProperty("--menu-columns", columns);
+  roomMenu.style.setProperty("--menu-row-height", rowHeight + "px");
+}
+roomMenu.addEventListener("beforetoggle", event => {
+  if (event.newState === "open") positionRoomMenu();
+});
+window.addEventListener("resize", () => {
+  if (roomMenu.matches(":popover-open")) positionRoomMenu();
+});
+get("open-github").onclick = () => {
+  roomMenu.hidePopover();
+  get("github-unavailable").hidden = !get("account-bar").hidden;
+  get("github-dialog").showModal();
+};
 get("view-history").onclick = () => {
-  get("room-menu").close();
+  roomMenu.hidePopover();
   get("history-text").textContent = get("messages").innerText;
   get("history-dialog").showModal();
 };
 get("workbox").onclick = () => {
-  get("room-menu").close();
+  roomMenu.hidePopover();
   document.querySelector('input[value="team"]').checked = true;
   get("manual").hidden = false;
   get("manual").click();
@@ -316,10 +346,11 @@ get("composer").addEventListener("change", () => {
 });
 get("manual").onclick = () => {
   const question = get("question").value.trim();
-  if (!question) {
-    get("status").textContent = "먼저 공동 질문을 입력하세요.";
-    return;
-  }
+  get("manual-hint").textContent = question
+    ? "각 앱에 입력창과 같은 질문을 보내고 답변을 붙여 넣으세요."
+    : "뮤즈·피클 답변을 추가하려면 대화방 입력창에 공동 질문을 먼저 작성하세요.";
+  get("manual-fields").hidden = !question;
+  get("manual-save").hidden = !question;
   get("muse").value = draft?.question === question ? draft.answers["뮤즈"] || "" : "";
   get("pickle").value = draft?.question === question ? draft.answers["피클"] || "" : "";
   get("manual-dialog").returnValue = "";

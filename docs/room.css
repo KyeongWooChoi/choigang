@@ -12,8 +12,11 @@ header { flex: none; overflow: hidden; background: var(--title-blue); }
 .account-bar p { margin: 0 0 7px; }
 .account-bar a { display: inline-block; border: 1px solid #85b1d9; border-radius: 8px; padding: 4px 8px; background: #f4faff; color: inherit; text-decoration: none; }
 .account-bar button { margin-left: 5px; padding: 3px 6px; }
-.room-menu-actions { display: grid; gap: 6px; margin-top: 10px; }
-.room-menu-actions button { text-align: left; }
+#room-menu { position: fixed; inset: auto; top: var(--menu-top); left: var(--menu-left); width: var(--menu-width); margin: 0; padding: 5px; border: 1px solid #90b5d8; border-radius: 9px; background: #f8fbff; box-shadow: 0 4px 16px #193d6d42; }
+#room-menu:popover-open { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--menu-rows), var(--menu-row-height)); grid-template-columns: repeat(var(--menu-columns), minmax(0, 1fr)); }
+#room-menu button { display: flex; align-items: center; justify-content: space-between; text-align: left; min-width: 0; padding: 1px 8px; border: 0; border-radius: 5px; background: transparent; font-size: .84rem; white-space: nowrap; }
+#room-menu button::after { content: "›"; margin-left: 5px; color: #4a6a8a; }
+#room-menu button:hover, #room-menu button:focus-visible { background: #dceeff; }
 .portrait, .avatar { object-fit: cover; object-position: 48% 20%; background: #93bfe8; }
 .portrait { width: 27px; aspect-ratio: 1; border: 1px solid #386d9e; border-radius: 6px; object-position: center; }
 .title-identity h1 { margin: 0; font-size: 1rem; color: #102d71; }

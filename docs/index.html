@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#8fbdf2">
   <title>최갱 · AI 대화방</title>
-  <link rel="stylesheet" href="./room.css?v=title-menu-1">
-  <script src="./room.js?v=title-menu-1" defer></script>
+  <link rel="stylesheet" href="./room.css?v=anchored-menu-1">
+  <script src="./room.js?v=anchored-menu-1" defer></script>
   <script src="./chat-tools.js?v=chat-tools-1" defer></script>
 </head>
 <body>
@@ -18,7 +18,7 @@
           <button id="search-toggle" type="button" aria-label="대화 기록 검색" title="대화 기록 검색" aria-controls="history-search" aria-expanded="false"><span class="icon-search" aria-hidden="true"></span></button>
           <button id="voice-question" type="button" aria-label="음성 질문" title="음성 질문" aria-pressed="false"><span class="icon-mic" aria-hidden="true"></span></button>
           <button id="refresh" type="button" aria-label="새로고침" title="새로고침"><span class="icon-refresh" aria-hidden="true">↻</span></button>
-          <button id="open-room-menu" type="button" aria-label="더보기" title="더보기" aria-haspopup="dialog" aria-controls="room-menu"><span class="icon-menu" aria-hidden="true"></span></button>
+          <button id="open-room-menu" type="button" aria-label="더보기" title="더보기" popovertarget="room-menu"><span class="icon-menu" aria-hidden="true"></span></button>
         </div>
       </div>
       <div class="participant-strip">
@@ -54,9 +54,15 @@
       <button type="submit" id="send" aria-label="보내기">➤</button></div>
     </form>
   </main>
-  <dialog id="room-menu" aria-labelledby="room-menu-title">
+  <div id="room-menu" popover aria-label="최갱 더보기">
+    <button id="open-github" type="button" aria-haspopup="dialog" aria-controls="github-dialog">GitHub 로그인</button>
+    <button id="view-history" type="button" aria-haspopup="dialog" aria-controls="history-dialog">기록</button>
+    <button id="workbox" type="button" aria-haspopup="dialog" aria-controls="manual-dialog">작업함</button>
+    <button id="connect" type="button" aria-haspopup="dialog" aria-controls="settings">설정</button>
+  </div>
+  <dialog id="github-dialog" aria-labelledby="github-dialog-title">
     <div class="participant-heading">
-      <h2 id="room-menu-title">최갱 메뉴</h2>
+      <h2 id="github-dialog-title">GitHub 로그인</h2>
       <form method="dialog"><button type="submit">닫기</button></form>
     </div>
     <section id="account-bar" class="account-bar" aria-label="GitHub 연결" hidden>
@@ -68,11 +74,7 @@
         <span>최갱 로그인됨</span><button type="submit">로그아웃</button>
       </form>
     </section>
-    <div class="room-menu-actions">
-      <button id="view-history" type="button">기록</button>
-      <button id="workbox" type="button" title="뮤즈와 피클 답변 추가">작업함</button>
-      <button id="connect" type="button" title="AI 서버 연결 설정">설정</button>
-    </div>
+    <p id="github-unavailable" hidden>GitHub 로그인은 공개 최갱에서 사용할 수 있습니다.</p>
   </dialog>
   <dialog id="participant-dialog" aria-labelledby="participant-title">
     <form method="dialog">
@@ -98,10 +100,12 @@
   </dialog>
   <dialog id="manual-dialog">
     <form method="dialog"><h2>뮤즈 · 피클 답변 추가</h2>
-      <p>각 앱에 입력창과 같은 질문을 보내고 답변을 붙여 넣으세요.</p>
-      <label>뮤즈 <textarea id="muse" maxlength="8000"></textarea></label>
-      <label>피클 <textarea id="pickle" maxlength="8000"></textarea></label>
-      <button value="cancel">닫기</button><button value="save">공동 질문에 추가</button>
+      <p id="manual-hint">각 앱에 입력창과 같은 질문을 보내고 답변을 붙여 넣으세요.</p>
+      <div id="manual-fields">
+        <label>뮤즈 <textarea id="muse" maxlength="8000"></textarea></label>
+        <label>피클 <textarea id="pickle" maxlength="8000"></textarea></label>
+      </div>
+      <button value="cancel">닫기</button><button id="manual-save" value="save">공동 질문에 추가</button>
     </form>
   </dialog>
   <dialog id="history-dialog">
