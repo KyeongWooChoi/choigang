@@ -1,11 +1,11 @@
 :root { font-family: "Malgun Gothic", system-ui, sans-serif; color: #142e51; background: #e7f2ff; }
 * { box-sizing: border-box; }
-body { margin: 0; }
-.room { display: flex; flex-direction: column; height: 100dvh; max-height: 1180px; max-width: 760px; margin: auto; border: 3px solid #4284c8; border-radius: 22px; overflow: hidden; background: #e2f1ff; box-shadow: 0 8px 36px #25598e40; }
-header { position: relative; }
+body { margin: 0; min-height: 100dvh; display: grid; place-items: center; }
+.room { display: flex; flex-direction: column; width: min(100%, calc(100dvh * 6 / 13)); aspect-ratio: 6 / 13; container-type: inline-size; border: 2px solid #4284c8; border-radius: 16px; overflow: hidden; background: #e2f1ff; box-shadow: 0 8px 36px #25598e40; }
+header { position: relative; flex: none; }
 .chrome { width: 100%; display: block; }
 .portrait, .avatar { object-fit: cover; object-position: 48% 20%; background: #93bfe8; }
-.portrait { position: absolute; left: 3.5%; top: 12%; width: 6.7%; height: 26%; border: 1px solid #386d9e; border-radius: 9px; object-fit: none; }
+.portrait { position: absolute; left: 3.5%; top: 12%; width: 6.7%; height: 26%; border: 1px solid #386d9e; border-radius: 6px; object-position: center; }
 h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 nav { position: absolute; inset: 67% 0 0; }
 nav button { position: absolute; height: 89%; top: 3%; background: transparent; border: none; }
@@ -17,45 +17,39 @@ nav button:hover { background: #ffffff36; }
 #history-text { white-space: pre-wrap; overflow: auto; overflow-wrap: anywhere; max-height: 56vh; }
 button, select { color: #173861; background: linear-gradient(#f9fcff,#d7eaff); border: 1px solid #85b1d9; border-radius: 9px; padding: 6px 9px; font: inherit; cursor: pointer; }
 button:disabled { opacity: .55; cursor: wait; }
-.body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(122px, 25%); gap: 6px; padding: 6px; min-height: 0; flex: 1; }
-#messages, aside { overflow: auto; border: 1px solid #9bbddd; border-radius: 13px; background: #f8fbff; }
-#messages { padding: 14px 10px; }
-aside { background: #dcecff; text-align: center; padding: 6px; }
+.body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 29%); gap: 4px; padding: 4px; min-height: 0; flex: 1; }
+#messages, aside { min-height: 0; border: 1px solid #9bbddd; border-radius: 10px; background: #f8fbff; }
+#messages { padding: 9px 5px; overflow: auto; }
+aside { display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; background: #dcecff; text-align: center; padding: 3px; }
+aside h2 { font-size: clamp(.55rem, 3.5cqw, 1rem); margin: 3px 0 5px; white-space: nowrap; }
 h2 { margin: 4px 0 9px; font-size: 1.05rem; }
-.member { position: relative; margin: 0 auto 6px; width: min(100%, 133px); }
-.member img { display: block; width: 100%; border-radius: 12px; }
-.member input { position: absolute; top: 8px; right: 6px; accent-color: #096fbf; }
-.member small { position: absolute; bottom: 4%; left: 5%; background: #e5f3fd; padding: 2px 5px; border-radius: 5px; font-size: .67rem; }
-.row { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 12px; }
+#members { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 4px; min-height: 0; }
+.member { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; width: 100%; }
+.member img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; border-radius: 8px; }
+.member input { position: absolute; top: 2px; right: 1px; margin: 0; accent-color: #096fbf; }
+.member small { background: #e5f3fd; padding: 1px; border-radius: 4px; font-size: clamp(.48rem, 2.55cqw, .67rem); }
+.row { display: flex; gap: 4px; align-items: flex-start; margin: 0 0 10px; }
 .row.user { flex-direction: row-reverse; }
-.avatar { flex: none; width: 39px; height: 39px; border-radius: 10px; }
+.avatar { flex: none; width: clamp(18px, 8cqw, 38px); aspect-ratio: 1; border-radius: 7px; }
 .avatar.host { object-position: center; }
 .avatar.ai { display: grid; place-items: center; background: #cfe6ff; border: 1px solid #9bbddd; color: #1c5084; font-size: .72rem; font-weight: bold; }
-.message { max-width: min(83%, 470px); min-width: 0; }
+.message { max-width: min(83%, 470px); min-width: 0; font-size: clamp(.72rem, 3.6cqw, 1rem); }
 .sender { display: block; margin: 0 0 3px; font-weight: bold; font-size: .83rem; }
 .user .sender { text-align: right; }
-.bubble { background: #edf3ff; border: 1px solid #bbcee7; padding: 10px 13px; border-radius: 14px; white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: 0 2px 3px #20314a13; }
+.bubble { background: #edf3ff; border: 1px solid #bbcee7; padding: 7px 8px; border-radius: 11px; white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: 0 2px 3px #20314a13; }
 .user .bubble { background: #cde6ff; }
 .bubble details { margin-top: 8px; font-size: .86rem; }
 summary { cursor: pointer; }
 .bubble details p { margin: 8px 0; }
-#composer { padding: 5px 10px 10px; }
+#composer { padding: 4px 6px 6px; flex: none; }
 .modes, .send { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-.modes { font-size: .8rem; }
+.modes { gap: 3px; font-size: clamp(.60rem, 2.9cqw, .8rem); }
 .modes label { border: 1px solid #a2c4e4; border-radius: 8px; padding: 4px; background: #f4faff; }
 .modes input { margin: 0 3px; accent-color: #1268ac; }
 #status { margin: 5px 0; min-height: 1.15em; font-size: .8rem; }
 textarea, dialog input { font: inherit; color: inherit; padding: 9px; border: 1px solid #9bbddd; border-radius: 12px; background: #fbfdff; min-width: 0; }
-.send textarea { flex: 1; height: 58px; resize: none; }
-#send { height: 57px; min-width: 62px; font-size: 1.9rem; color: white; background: linear-gradient(#46b9ff,#0075d7); border: 1px solid #135f9c; }
+.send textarea { flex: 1; height: clamp(34px, 13cqw, 58px); resize: none; }
+#send { height: clamp(34px, 13cqw, 58px); min-width: clamp(33px, 13cqw, 62px); font-size: clamp(1rem, 6cqw, 1.9rem); color: white; background: linear-gradient(#46b9ff,#0075d7); border: 1px solid #135f9c; }
 dialog { width: min(420px, 95vw); border: 2px solid #85b1d9; border-radius: 15px; background: #eff7ff; color: inherit; }
 dialog::backdrop { background: #122d5766; }
 dialog label { display: grid; margin: 9px 0; gap: 4px; }
-@media (max-width: 540px) {
-  .room { border-radius: 10px; }
-  .body { grid-template-columns: minmax(0, 1fr) 87px; }
-  aside { padding: 3px; }
-  .member small { font-size: .56rem; }
-  nav button { font-size: .68rem; padding: 3px; }
-  .modes { gap: 3px; }
-}
