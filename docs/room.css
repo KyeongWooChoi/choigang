@@ -36,14 +36,14 @@ h2 { margin: 4px 0 9px; font-size: 1.05rem; }
 .member img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; border-radius: 8px; }
 .member input { position: absolute; top: 2px; right: 1px; margin: 0; accent-color: #096fbf; }
 .member small { background: #e5f3fd; padding: 1px; border-radius: 4px; font-size: clamp(.48rem, 2.55cqw, .67rem); }
-.row { display: flex; gap: 4px; align-items: flex-start; margin: 0 0 10px; }
-.row.user { flex-direction: row-reverse; }
+.row { display: flex; flex-direction: row-reverse; gap: 4px; align-items: flex-start; margin: 0 0 10px; }
+.row.user { flex-direction: row; }
 .avatar { flex: none; width: clamp(18px, 8cqw, 38px); aspect-ratio: 1; border-radius: 7px; }
 .avatar.host { object-position: center; }
 .avatar.ai { display: grid; place-items: center; background: #cfe6ff; border: 1px solid #9bbddd; color: #1c5084; font-size: .72rem; font-weight: bold; }
 .message { max-width: min(83%, 760px); min-width: 0; font-size: clamp(.72rem, 3.6cqw, 1rem); }
 .sender { display: block; margin: 0 0 3px; font-weight: bold; font-size: .83rem; }
-.user .sender { text-align: right; }
+.row:not(.user) .sender { text-align: right; }
 .bubble { background: #edf3ff; border: 1px solid #bbcee7; padding: 7px 8px; border-radius: 11px; white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: 0 2px 3px #20314a13; }
 .user .bubble { background: #cde6ff; }
 .bubble details { margin-top: 8px; font-size: .86rem; }
