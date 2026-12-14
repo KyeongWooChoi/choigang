@@ -15,8 +15,10 @@ header { flex: none; overflow: hidden; background: var(--title-blue); }
 .portrait { width: 27px; aspect-ratio: 1; border: 1px solid #386d9e; border-radius: 6px; object-position: center; }
 .title-identity h1 { margin: 0; font-size: 1rem; color: #102d71; }
 .title-tools { display: flex; gap: 5px; align-items: center; }
-.title-tools button { display: grid; place-items: center; width: min(9cqw, 34px); height: min(7.3cqw, 29px); padding: 0; border-radius: 6px; color: #174578; }
-.title-tools button[aria-pressed="true"] { color: #a5203e; background: #ffe0e8; border-color: #c75468; }
+.title-tools button { display: grid; place-items: center; width: min(9cqw, 34px); height: min(7.3cqw, 29px); padding: 0; border: 0; background: transparent; color: #174578; }
+.title-tools button:hover { color: #102d71; }
+.title-tools button:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; border-radius: 5px; }
+.title-tools button[aria-pressed="true"] { color: #a5203e; }
 .icon-search, .icon-mic { position: relative; display: block; width: 16px; height: 16px; }
 .icon-search::before, .icon-search::after, .icon-mic::before, .icon-mic::after { content: ""; position: absolute; }
 .icon-search::before { left: 0; top: 0; width: 8px; height: 8px; border: 2px solid currentColor; border-radius: 50%; }
