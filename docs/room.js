@@ -2,9 +2,9 @@
 
 const get = id => document.getElementById(id);
 const providers = {
-  ChatGPT: {name: "지니", image: "gpt", ratio: 133 / 199},
-  Claude: {name: "로디", image: "claude", ratio: 133 / 200},
-  Gemini: {name: "미나", image: "gemini", ratio: 133 / 222}
+  ChatGPT: {name: "지니", image: "gpt"},
+  Claude: {name: "로디", image: "claude"},
+  Gemini: {name: "미나", image: "gemini"}
 };
 const displayName = value => value.split(" · ").map(part => providers[part]?.name || part).join(" · ");
 const examples = {
@@ -63,25 +63,25 @@ function message(sender, text, {user = false, model = "", answers = {}, errors =
   return body;
 }
 
-for (const [id, {name, image, ratio}] of Object.entries(providers)) {
+for (const [id, {name, image}] of Object.entries(providers)) {
   const card = element("div", "", "member");
   const slot = element("div", "", "portrait-slot");
   const frame = element("div", "", "portrait-frame");
-  frame.style.setProperty("--portrait-ratio", ratio);
   const portrait = element("img");
   portrait.src = "./assets/" + image + ".png";
   portrait.alt = name;
   const nameplate = element("span", name, "member-name");
   nameplate.setAttribute("aria-hidden", "true");
   frame.append(portrait, nameplate);
-  slot.append(frame);
-  const check = element("input");
+  const check = element("input", "", "member-toggle");
   check.type = "checkbox";
-  check.checked = true;
   check.setAttribute("aria-label", name + " 공동 질문 참여");
   const state = element("small", "예시 모드");
-  selected[id] = {check, state};
-  card.append(slot, check, state);
+  const member = {check, state, available: false, userPicked: false};
+  selected[id] = member;
+  check.addEventListener("change", () => { member.userPicked = true; });
+  slot.append(frame, check);
+  card.append(slot, state);
   get("members").append(card);
 }
 get("participant-count").textContent = Object.keys(providers).length + 1;
@@ -94,8 +94,10 @@ function updateModels(available) {
     const usable = available.includes(name);
     dropdown.add(new Option(displayName(name), name, false, usable && !dropdown.value));
     dropdown.options[dropdown.options.length - 1].disabled = !usable;
-    selected[name].check.disabled = !usable;
-    selected[name].state.textContent = connection ? (usable ? "참여 가능" : "키 필요") : "예시 모드";
+    const member = selected[name];
+    member.available = usable;
+    if (!member.userPicked) member.check.checked = usable;
+    member.state.textContent = connection ? (usable ? "참여 가능" : "키 필요") : "예시 모드";
   }
   dropdown.value = available[0] || "";
 }
@@ -329,7 +331,7 @@ get("composer").addEventListener("submit", async event => {
   const question = get("question").value.trim();
   const currentMode = mode();
   const model = get("model").value;
-  const members = Object.keys(selected).filter(name => selected[name].check.checked && !selected[name].check.disabled);
+  const members = Object.keys(selected).filter(name => selected[name].check.checked && selected[name].available);
   const manual = currentMode === "team" && draft?.question === question ? draft.answers : {};
   if (!question || !model) return;
   if (currentMode === "team" && !members.length && !Object.keys(manual).length) {
