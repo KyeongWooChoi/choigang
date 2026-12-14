@@ -161,6 +161,7 @@ function openParticipants() {
       participantWindow = popup;
       const doc = popup.document;
       doc.documentElement.lang = "ko";
+      doc.documentElement.dataset.skin = document.documentElement.dataset.skin;
       doc.title = "최갱 · 대화방 참여자";
       doc.body.className = "participant-window";
       const styles = doc.createElement("link");
@@ -333,8 +334,42 @@ async function restoreGitHubLogin() {
   }
 }
 
-get("connect").onclick = () => {
+const skinKey = "choigang.skin";
+const skinOptions = get("skin-options");
+
+function applySkin(value) {
+  const skin = value === "dark" ? "dark" : "light";
+  document.documentElement.dataset.skin = skin;
+  document.querySelector('meta[name="theme-color"]').content = skin === "dark" ? "#151515" : "#8fbdf2";
+  skinOptions.querySelector(`input[value="${skin}"]`).checked = true;
+  if (participantWindow && !participantWindow.closed) {
+    participantWindow.document.documentElement.dataset.skin = skin;
+  }
+}
+
+try {
+  applySkin(localStorage.getItem(skinKey));
+} catch {
+  applySkin("light");
+}
+skinOptions.addEventListener("change", event => {
+  applySkin(event.target.value);
+  try {
+    localStorage.setItem(skinKey, document.documentElement.dataset.skin);
+  } catch {
+    // The current window can still use the selected skin.
+  }
+});
+window.addEventListener("storage", event => {
+  if (event.key === skinKey) applySkin(event.newValue);
+});
+get("open-skins").onclick = () => {
   roomMenu.hidePopover();
+  get("skins").showModal();
+};
+
+get("connect").onclick = () => {
+  get("github-dialog").close();
   const githubSession = Boolean(connection && !connection.token);
   get("settings-description").textContent = githubSession
     ? "GitHub 로그인으로 AI 서버에 연결되어 있습니다."
