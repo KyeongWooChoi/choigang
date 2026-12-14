@@ -107,9 +107,9 @@ h2 { margin: 4px 0 9px; font-size: 1.05rem; }
 summary { cursor: pointer; }
 .bubble details p { margin: 8px 0; }
 #composer { padding: 0 4px 6px; flex: none; }
-.message-entry { display: grid; border: 1px solid #9bbddd; border-radius: 12px; background: #f8fbff; }
+.message-entry { display: grid; overflow: hidden; border: 1px solid #9bbddd; border-radius: 8px; background: #fff; }
 .message-entry:focus-within { border-color: #4284c8; }
-.composer-actions { display: flex; justify-content: space-between; align-items: center; padding: 2px 6px 4px; }
+.composer-actions { display: flex; justify-content: space-between; align-items: center; padding: 3px 7px; border-top: 1px solid #dce1e7; background: #f0f2f5; }
 #attach, #send { min-height: 32px; border: 0; background: transparent; color: inherit; }
 #attach { width: 34px; padding: 0; font-size: 1.2rem; }
 #send { padding: 4px 8px; font-size: .85rem; font-weight: bold; }
@@ -118,7 +118,8 @@ summary { cursor: pointer; }
 #status:empty { display: none; }
 #voice-status { margin: 4px 0; font-size: .8rem; color: #244f78; }
 textarea, dialog input, .menu-panel input:not([type="radio"]):not([type="checkbox"]) { font: inherit; color: inherit; padding: 9px; border: 1px solid #9bbddd; border-radius: 12px; background: #fbfdff; min-width: 0; }
-#question { width: 100%; height: clamp(54px, 14cqw, 80px); border: 0; border-radius: 0; background: transparent; resize: none; }
+#question { width: 100%; height: clamp(74px, 19cqw, 96px); border: 0; border-radius: 0; background: transparent; resize: none; }
+#question::placeholder { color: #687585; font-size: .85rem; }
 #question:focus-visible { outline: 0; }
 dialog { width: min(420px, 95vw); border: 2px solid #85b1d9; border-radius: 15px; background: #eff7ff; color: inherit; }
 dialog::backdrop { background: #122d5766; }
@@ -182,6 +183,8 @@ dialog .remember, .menu-panel .remember { display: flex; align-items: center; }
 [data-skin="dark"] #preview-content a { color: var(--dark-link); }
 [data-skin="dark"] .title-tools button[aria-pressed="true"] { color: #ff9bab; }
 [data-skin="dark"] .message-entry { background: #101010; border-color: var(--dark-border); }
+[data-skin="dark"] .composer-actions { background: var(--dark-panel); border-color: var(--dark-border); }
+[data-skin="dark"] #question::placeholder { color: var(--dark-muted); }
 [data-skin="dark"] .message-entry:focus-within { border-color: #6894c1; }
 [data-skin="dark"] :is(#attach, #send, #question) { background: transparent; }
 
