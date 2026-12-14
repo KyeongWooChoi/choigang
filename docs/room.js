@@ -76,15 +76,15 @@ for (const [id, {name, image}] of Object.entries(providers)) {
   const check = element("input", "", "member-toggle");
   check.type = "checkbox";
   check.setAttribute("aria-label", name + " 대화 참여");
-  const state = element("small", "예시 모드");
+  const state = element("span", "오프라인", "member-availability");
   const member = {check, state, available: false, picked: null};
   selected[id] = member;
   check.addEventListener("change", () => {
     member.picked = check.checked;
     updateParticipation();
   });
-  slot.append(frame, check);
-  card.append(slot, state);
+  slot.append(frame, state, check);
+  card.append(slot);
   get("members").append(card);
 }
 get("participants").onclick = () => get("participant-dialog").showModal();
@@ -93,6 +93,9 @@ const activeMembers = () => Object.keys(selected).filter(name => selected[name].
 
 function updateParticipation() {
   const members = activeMembers();
+  for (const [name, member] of Object.entries(selected)) {
+    member.state.textContent = members.includes(name) ? "온라인" : "오프라인";
+  }
   const dropdown = get("model");
   const previous = dropdown.value;
   dropdown.replaceChildren(...members.map(name => new Option(displayName(name), name)));
@@ -111,7 +114,7 @@ function updateModels(available) {
     member.check.checked = usable && (member.picked ?? true);
     member.check.disabled = !usable;
     member.available = usable;
-    member.state.textContent = connection ? (usable ? "참여 가능" : "키 필요") : "예시 모드";
+    member.check.title = usable ? "" : "API 키가 연결되면 참여할 수 있습니다.";
   }
   updateParticipation();
 }

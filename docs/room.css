@@ -37,9 +37,9 @@ h2 { margin: 4px 0 9px; font-size: 1.05rem; }
 .participant-host img { width: 33px; height: 33px; border-radius: 7px; }
 .participant-host span { font-size: .76rem; color: #3e5876; }
 #participant-dialog h3 { font-size: .9rem; margin: 6px 0; }
-#members { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; height: min(46dvh, 210px); text-align: center; }
-.member { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 5px; min-height: 0; min-width: 0; }
-.portrait-slot { position: relative; min-height: 0; border: 2px solid #aac6e4; border-radius: 10px; background: #edf4ff; }
+#members { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; height: min(46dvh, 192px); text-align: center; }
+.member { min-height: 0; min-width: 0; }
+.portrait-slot { position: relative; height: 100%; min-height: 0; border: 2px solid #aac6e4; border-radius: 10px; background: #edf4ff; }
 .portrait-slot:has(.member-toggle:checked) { border-color: #32ed8a; box-shadow: 0 0 0 1px #207e59, 0 0 8px 2px #12e67580; }
 .portrait-frame { position: relative; width: 100%; height: 100%; container-type: inline-size; }
 .member img { display: block; width: 100%; height: 100%; border-radius: 8px; }
@@ -49,7 +49,9 @@ h2 { margin: 4px 0 9px; font-size: 1.05rem; }
 .member-toggle:checked::after { content: ""; width: 9px; height: 5px; border-left: 2px solid #124934; border-bottom: 2px solid #124934; transform: translateY(-1px) rotate(-45deg); }
 .member-toggle:focus-visible { outline: 2px solid #1668b3; outline-offset: 2px; }
 .member-toggle:disabled { background: #e5edf6; border-color: #a5b5c6; cursor: default; }
-.member small { background: #e5f3fd; padding: 1px; border-radius: 4px; font-size: .67rem; }
+.member-availability { position: absolute; left: 3%; bottom: 3.5%; width: 51%; min-height: 11%; display: flex; align-items: center; gap: 3px; padding: 1px 3px; border-radius: 4px; background: #edf4ff; color: #283d56; font-size: clamp(.54rem, 2.8vw, .68rem); font-weight: bold; white-space: nowrap; }
+.member-availability::before { content: ""; width: .53em; height: .53em; border-radius: 50%; background: #74859a; }
+.portrait-slot:has(.member-toggle:checked) .member-availability::before { background: #137a45; }
 .row { display: flex; flex-direction: row-reverse; gap: 4px; align-items: flex-start; margin: 0 0 10px; }
 .row.user { flex-direction: row; }
 .avatar { flex: none; width: clamp(18px, 8cqw, 38px); aspect-ratio: 1; border-radius: 7px; }
