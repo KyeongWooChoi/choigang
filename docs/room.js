@@ -256,6 +256,7 @@ get("demo").onclick = () => {
   get("history-dialog").close();
 };
 get("focus-chat").onclick = () => get("question").focus();
+get("refresh").onclick = () => location.reload();
 get("view-history").onclick = () => {
   get("history-text").textContent = get("messages").innerText;
   get("history-dialog").showModal();
