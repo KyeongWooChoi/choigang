@@ -294,10 +294,6 @@ get("settings").querySelector("form").addEventListener("submit", async event => 
   }
 });
 
-get("demo").onclick = () => {
-  showDemo();
-  roomMenu.hidePopover();
-};
 get("focus-chat").onclick = () => get("question").focus();
 get("refresh").onclick = () => location.reload();
 const roomMenu = get("room-menu");
@@ -358,7 +354,6 @@ historyButton.onclick = () => {
     positionRoomMenu();
     return;
   }
-  get("history-text").textContent = get("messages").innerText;
   historyPanel.hidden = false;
   historyButton.setAttribute("aria-expanded", "true");
   positionRoomMenu();

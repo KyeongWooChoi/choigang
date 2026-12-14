@@ -45,7 +45,7 @@ nav button:hover, nav button:focus-visible { background: #e8f4ff; border-color: 
 #history-panel:not([hidden]) { position: absolute; z-index: 1; display: flex; flex-direction: column; top: var(--history-top); left: var(--history-left); width: var(--history-width); max-height: var(--history-height); border: 1px solid #90b5d8; border-radius: 9px; background: #f8fbff; box-shadow: 0 4px 16px #193d6d42; overflow: hidden; }
 .archive-body { min-height: 0; overflow: auto; padding: 10px; }
 .archive-footer { flex: none; display: flex; justify-content: flex-end; padding: 6px 8px; border-top: 1px solid #c7dbef; }
-#history-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .78rem; }
+#close-history { font-size: .72rem; padding: 4px 7px; }
 .archive-note { margin: 8px 0; font-size: .8rem; color: #3e5876; }
 .archive-tabs { display: grid; gap: 3px; }
 .archive-tabs button { font-size: .8rem; padding: 5px 7px; text-align: left; }
@@ -55,7 +55,6 @@ nav button:hover, nav button:focus-visible { background: #e8f4ff; border-color: 
 .archive-item { color: #143f6a; border: 1px solid #acd0ef; border-radius: 7px; background: #f8fcff; font-size: .82rem; }
 .archive-item time { display: block; margin-top: 3px; color: #486783; font-size: .7rem; }
 .archive-empty { margin: 0; font-size: .8rem; }
-#history-panel summary { margin: 6px 0; }
 #preview-title { overflow-wrap: anywhere; min-width: 0; }
 #preview-content img, #preview-content video { display: block; max-width: 100%; max-height: 55dvh; margin: 8px auto; }
 #preview-content a { display: inline-block; margin-top: 8px; color: #164b82; }
