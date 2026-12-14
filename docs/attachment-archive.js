@@ -16,10 +16,13 @@ const attachmentArchive = (() => {
   function openDatabase() {
     if (database) return database;
     database = new Promise((resolve, reject) => {
-      const request = indexedDB.open("choigang-attachments", 1);
-      request.onupgradeneeded = () => {
-        request.result.createObjectStore("records", {keyPath: "id"}).createIndex("expires", "expires");
-        request.result.createObjectStore("files");
+      const request = indexedDB.open("choigang-attachments", 2);
+      request.onupgradeneeded = event => {
+        if (event.oldVersion < 1) {
+          request.result.createObjectStore("records", {keyPath: "id"}).createIndex("expires", "expires");
+          request.result.createObjectStore("files");
+        }
+        request.result.createObjectStore("workbox", {keyPath: "id"});
       };
       request.onsuccess = () => {
         const db = request.result;
@@ -277,5 +280,20 @@ const attachmentArchive = (() => {
   });
   setInterval(cleanup, 60000);
   cleanup();
-  return {pendingFiles: () => selectedFiles.slice(), save, markSent, renderArchive, attachmentChips};
+  const workbox = {
+    save(record, pdf) {
+      return transact(["workbox", "files"], "readwrite", transaction => {
+        transaction.objectStore("workbox").add(record);
+        transaction.objectStore("files").add(pdf, record.id);
+      });
+    },
+    list() {
+      return transact(["workbox"], "readonly", transaction => transaction.objectStore("workbox").getAll());
+    },
+    read(id) {
+      return transact(["files"], "readonly", transaction => transaction.objectStore("files").get(id));
+    }
+  };
+
+  return {pendingFiles: () => selectedFiles.slice(), save, markSent, renderArchive, attachmentChips, workbox};
 })();

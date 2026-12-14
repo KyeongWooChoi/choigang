@@ -121,3 +121,8 @@ dialog { width: min(420px, 95vw); border: 2px solid #85b1d9; border-radius: 15px
 dialog::backdrop { background: #122d5766; }
 dialog label { display: grid; margin: 9px 0; gap: 4px; }
 dialog .remember { display: flex; align-items: center; }
+
+#workbox-list { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+#workbox-list button { width: 100%; text-align: left; overflow-wrap: anywhere; font-size: .85rem; }
+#workbox-status { font-size: .8rem; }
+#workbox-status:empty { display: none; }

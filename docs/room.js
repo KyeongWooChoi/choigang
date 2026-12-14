@@ -477,9 +477,7 @@ get("close-history").onclick = () => {
 };
 get("workbox").onclick = () => {
   roomMenu.hidePopover();
-  document.querySelector('input[value="team"]').checked = true;
-  get("manual").hidden = false;
-  get("manual").click();
+  workbox.open();
 };
 get("composer").addEventListener("change", () => {
   get("manual").hidden = mode() !== "team";
@@ -517,6 +515,7 @@ get("composer").addEventListener("submit", async event => {
   const question = currentInput.trim();
   const files = attachmentArchive.pendingFiles();
   const currentMode = mode();
+  const submittedAt = new Date();
   const model = get("model").value;
   const members = activeMembers();
   const manual = currentMode === "team" && draft?.question === question ? draft.answers : {};
@@ -564,7 +563,19 @@ get("composer").addEventListener("submit", async event => {
     if (currentMode === "chat" && result.final) {
       history = [...history, {role: "user", content: question}, {role: "assistant", content: result.final}].slice(-12);
     }
-    if (currentMode === "team") draft = null;
+    if (team) draft = null;
+    const expected = team ? [...members, ...Object.keys(manual)] : [model];
+    const answers = team ? result.answers : {[model]: result.final};
+    if (expected.every(name => typeof answers?.[name] === "string" && answers[name].trim())) {
+      try {
+        await workbox.save(question, submittedAt, expected.map(name => [displayName(name), answers[name]]), team ? result.final : "");
+        progress.textContent += " · 작업함에 PDF 저장됨";
+      } catch {
+        progress.textContent += " · 작업함에 PDF를 저장하지 못했습니다.";
+      }
+    } else {
+      progress.textContent += " · 일부 답변을 받지 못해 PDF 저장이 생략되었습니다.";
+    }
   } catch (error) {
     progress.textContent = error.message;
     if (!get("question").value) get("question").value = question;
