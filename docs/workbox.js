@@ -1,7 +1,7 @@
 "use strict";
 
 const workbox = (() => {
-  const dialog = document.getElementById("workbox-dialog");
+  const panel = document.getElementById("workbox-dialog");
   const list = document.getElementById("workbox-list");
   const status = document.getElementById("workbox-status");
   const storage = attachmentArchive.workbox;
@@ -163,17 +163,14 @@ const workbox = (() => {
   }
 
   return {
-    open() {
-      dialog.showModal();
-      render();
-    },
+    render,
     async save(question, submittedAt, answers, conclusion) {
       const date = dateFormat.format(submittedAt);
       const clean = question.replace(/[<>:"/\\|?*\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim();
       const title = Array.from(clean).slice(0, 72).join("").replace(/[. ]+$/, "") || "질문";
       const pdf = await renderPdf(date, question, answers, conclusion);
       await storage.save({id: crypto.randomUUID(), created: submittedAt.getTime(), name: date + " - " + title + ".pdf"}, pdf);
-      if (dialog.open) render();
+      if (!panel.hidden) render();
     }
   };
 })();

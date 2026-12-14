@@ -352,13 +352,7 @@ skinOptions.addEventListener("change", event => {
 window.addEventListener("storage", event => {
   if (event.key === skinKey) applySkin(event.newValue);
 });
-get("open-skins").onclick = () => {
-  roomMenu.hidePopover();
-  get("skins").showModal();
-};
-
 get("connect").onclick = () => {
-  get("github-dialog").close();
   const githubSession = Boolean(connection && !connection.token);
   get("settings-description").textContent = githubSession
     ? "GitHub 로그인으로 AI 서버에 연결되어 있습니다."
@@ -371,9 +365,9 @@ get("connect").onclick = () => {
   get("remember").checked = Boolean(remembered || !connection);
   get("forget-connection").hidden = githubSession || !(connection || remembered);
   get("setting-error").textContent = "";
-  get("settings").showModal();
 };
-get("settings").querySelector("form").addEventListener("submit", async event => {
+get("server-form").addEventListener("submit", async event => {
+  event.preventDefault();
   if (event.submitter?.value === "disconnect") {
     connection = null;
     history = [];
@@ -383,6 +377,7 @@ get("settings").querySelector("form").addEventListener("submit", async event => 
     updateModels(Object.keys(providers));
     get("send").disabled = false;
     readyStatus();
+    closeMenuPanel("settings");
     if (!cleared) get("status").textContent = "연결을 해제했습니다. 저장된 연결을 지우려면 브라우저의 사이트 데이터를 삭제하세요.";
     return;
   }
@@ -390,7 +385,6 @@ get("settings").querySelector("form").addEventListener("submit", async event => 
     get("token").value = "";
     return;
   }
-  event.preventDefault();
   const button = event.submitter;
   button.disabled = true;
   const endpoint = get("endpoint").value.trim();
@@ -417,7 +411,7 @@ get("settings").querySelector("form").addEventListener("submit", async event => 
     }
     history = [];
     get("token").value = "";
-    get("settings").close();
+    closeMenuPanel("settings");
     get("send").disabled = false;
     readyStatus();
     if (!saved) get("status").textContent = "브라우저가 연결 정보 저장을 허용하지 않습니다. 현재 탭에서만 설정이 적용됩니다.";
@@ -431,19 +425,19 @@ get("settings").querySelector("form").addEventListener("submit", async event => 
 get("focus-chat").onclick = () => get("question").focus();
 get("refresh").onclick = () => location.reload();
 const roomMenu = get("room-menu");
-const historyPanel = get("history-panel");
-const historyButton = get("view-history");
+let activeMenuPanel = null;
+let activeMenuButton = null;
 function positionRoomMenu() {
   const anchor = get("open-room-menu").getBoundingClientRect();
   const screen = document.documentElement;
   const top = Math.ceil(anchor.bottom) + 4;
   const widthLimit = Math.max(1, screen.clientWidth - 12);
   const availableHeight = Math.max(1, screen.clientHeight - top - 18);
-  const expanded = !historyPanel.hidden;
+  const expanded = Boolean(activeMenuPanel);
   const beside = expanded && widthLimit >= 274;
   const gap = 6;
-  const historyWidth = Math.min(265, widthLimit - (beside ? 122 + gap : 0));
-  const menuLimit = beside ? widthLimit - historyWidth - gap : widthLimit;
+  const panelWidth = Math.min(265, widthLimit - (beside ? 122 + gap : 0));
+  const menuLimit = beside ? widthLimit - panelWidth - gap : widthLimit;
   const heightLimit = expanded && !beside ? Math.min(availableHeight, Math.max(90, availableHeight / 2)) : availableHeight;
   const count = roomMenu.querySelectorAll(":scope > button").length;
   const rowsAtFullSize = Math.max(1, Math.floor(heightLimit / 36));
@@ -451,7 +445,7 @@ function positionRoomMenu() {
   const rows = Math.ceil(count / columns);
   const rowHeight = Math.min(36, Math.floor(heightLimit / rows));
   const width = Math.min(menuLimit, Math.max(168, columns * 148 + 12));
-  const totalWidth = !expanded ? width : beside ? width + historyWidth + gap : Math.max(width, historyWidth);
+  const totalWidth = !expanded ? width : beside ? width + panelWidth + gap : Math.max(width, panelWidth);
   roomMenu.style.setProperty("--menu-top", top + "px");
   roomMenu.style.setProperty("--menu-left", Math.max(6, Math.min(anchor.right - totalWidth, screen.clientWidth - totalWidth - 6)) + "px");
   roomMenu.style.setProperty("--menu-width", width + "px");
@@ -459,52 +453,76 @@ function positionRoomMenu() {
   roomMenu.style.setProperty("--menu-columns", columns);
   roomMenu.style.setProperty("--menu-row-height", rowHeight + "px");
   if (expanded) {
-    const historyTop = beside ? Math.min(historyButton.offsetTop, Math.max(0, availableHeight - 180)) : roomMenu.offsetHeight + gap;
-    roomMenu.style.setProperty("--history-left", (beside ? width + gap : 0) + "px");
-    roomMenu.style.setProperty("--history-top", historyTop + "px");
-    roomMenu.style.setProperty("--history-width", historyWidth + "px");
-    roomMenu.style.setProperty("--history-height", Math.max(54, screen.clientHeight - top - historyTop - 8) + "px");
+    const panelTop = beside ? Math.min(activeMenuButton.offsetTop, Math.max(0, availableHeight - 180)) : roomMenu.offsetHeight + gap;
+    roomMenu.style.setProperty("--panel-left", (beside ? width + gap : 0) + "px");
+    roomMenu.style.setProperty("--panel-top", panelTop + "px");
+    roomMenu.style.setProperty("--panel-width", panelWidth + "px");
+    roomMenu.style.setProperty("--panel-height", Math.max(54, screen.clientHeight - top - panelTop - 8) + "px");
   }
 }
-function hideHistory() {
-  historyPanel.hidden = true;
-  historyButton.setAttribute("aria-expanded", "false");
+function hideMenuPanel() {
+  if (activeMenuPanel?.id === "settings") get("token").value = "";
+  if (activeMenuPanel) activeMenuPanel.hidden = true;
+  activeMenuButton?.setAttribute("aria-expanded", "false");
+  activeMenuPanel = activeMenuButton = null;
 }
+
+function openMenuPanel(trigger, anchor = trigger) {
+  const panel = get(trigger.getAttribute("aria-controls"));
+  if (!panel?.classList.contains("menu-panel")) return;
+  hideMenuPanel();
+  activeMenuPanel = panel;
+  activeMenuButton = anchor;
+  anchor.setAttribute("aria-expanded", "true");
+  panel.hidden = false;
+  positionRoomMenu();
+  panel.tabIndex = -1;
+  panel.focus();
+}
+
+function closeMenuPanel(id = activeMenuPanel?.id) {
+  if (!activeMenuPanel || activeMenuPanel.id !== id) return;
+  const trigger = activeMenuButton;
+  hideMenuPanel();
+  positionRoomMenu();
+  trigger.focus();
+}
+
 roomMenu.addEventListener("beforetoggle", event => {
   if (event.newState === "open") positionRoomMenu();
-  else hideHistory();
+  else hideMenuPanel();
 });
 window.addEventListener("resize", () => {
   if (roomMenu.matches(":popover-open")) positionRoomMenu();
 });
-get("open-github").onclick = () => {
-  roomMenu.hidePopover();
-  get("github-unavailable").hidden = !get("account-bar").hidden;
-  get("github-dialog").showModal();
-};
-historyButton.onclick = () => {
-  if (!historyPanel.hidden) {
-    hideHistory();
-    positionRoomMenu();
-    return;
+roomMenu.addEventListener("click", event => {
+  const trigger = event.target.closest("[data-menu-target]");
+  if (trigger) {
+    const isTopLevel = trigger.parentElement === roomMenu;
+    if (isTopLevel && activeMenuButton === trigger) closeMenuPanel();
+    else openMenuPanel(trigger, isTopLevel ? trigger : activeMenuButton);
+  } else if (event.target.closest("[data-menu-close]")) {
+    closeMenuPanel();
+  } else if (event.target.closest("[data-menu-back]") && activeMenuButton) {
+    openMenuPanel(activeMenuButton);
   }
-  historyPanel.hidden = false;
-  historyButton.setAttribute("aria-expanded", "true");
-  positionRoomMenu();
-  historyPanel.querySelector("[data-archive-kind]").focus();
-  attachmentArchive.renderArchive();
+});
+roomMenu.addEventListener("keydown", event => {
+  if (event.key === "Escape" && activeMenuPanel) {
+    event.preventDefault();
+    closeMenuPanel();
+  }
+});
+get("open-github").onclick = () => {
+  get("github-unavailable").hidden = !get("account-bar").hidden;
 };
-get("close-history").onclick = () => {
-  hideHistory();
-  positionRoomMenu();
-  historyButton.focus();
+get("view-history").onclick = () => {
+  if (activeMenuButton !== get("view-history")) attachmentArchive.renderArchive();
 };
 get("workbox").onclick = () => {
-  roomMenu.hidePopover();
-  workbox.open();
+  if (activeMenuButton !== get("workbox")) workbox.render();
 };
 get("manual").onclick = () => {
-  get("workbox-dialog").close();
   const question = get("question").value.trim();
   get("manual-hint").textContent = question
     ? "각 앱에 입력창과 같은 질문을 보내고 답변을 붙여 넣으세요."
@@ -513,14 +531,13 @@ get("manual").onclick = () => {
   get("manual-save").hidden = !question;
   get("muse").value = draft?.question === question ? draft.answers["뮤즈"] || "" : "";
   get("pickle").value = draft?.question === question ? draft.answers["피클"] || "" : "";
-  get("manual-dialog").returnValue = "";
-  get("manual-dialog").showModal();
 };
-get("manual-dialog").addEventListener("close", event => {
-  if (event.target.returnValue !== "save") return;
+get("manual-form").addEventListener("submit", event => {
+  event.preventDefault();
   const answers = Object.fromEntries([["뮤즈", get("muse").value.trim()], ["피클", get("pickle").value.trim()]].filter(([, text]) => text));
   draft = {question: get("question").value.trim(), answers};
   get("status").textContent = "공동 질문에 추가한 답변 " + Object.keys(answers).length + "개";
+  closeMenuPanel("manual-dialog");
 });
 
 get("question").addEventListener("keydown", event => {
