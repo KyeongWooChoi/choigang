@@ -93,8 +93,9 @@ const activeMembers = () => Object.keys(selected).filter(name => selected[name].
 
 function updateParticipation() {
   const members = activeMembers();
-  for (const [name, member] of Object.entries(selected)) {
-    member.state.textContent = members.includes(name) ? "온라인" : "오프라인";
+  const checked = Object.keys(selected).filter(name => selected[name].check.checked);
+  for (const member of Object.values(selected)) {
+    member.state.textContent = member.check.checked ? "온라인" : "오프라인";
   }
   const dropdown = get("model");
   const previous = dropdown.value;
@@ -104,17 +105,22 @@ function updateParticipation() {
     dropdown.add(new Option("참여 AI 선택", ""));
     dropdown.value = "";
   }
-  get("participant-count").textContent = members.length + 1;
+  get("participant-count").textContent = checked.length + 1;
+  const unavailable = checked.filter(name => !selected[name].available);
+  const note = get("participant-note");
+  note.hidden = !unavailable.length;
+  note.textContent = unavailable.length
+    ? unavailable.map(displayName).join("·") + (connection ? "의 실제 답변을 받으려면 API 키를 연결하세요." : "의 실제 답변을 받으려면 AI 서버에 연결하세요.")
+    : "";
 }
 
 function updateModels(available) {
   for (const name of Object.keys(providers)) {
     const usable = available.includes(name);
     const member = selected[name];
-    member.check.checked = usable && (member.picked ?? true);
-    member.check.disabled = !usable;
+    member.check.checked = member.picked ?? usable;
     member.available = usable;
-    member.check.title = usable ? "" : "API 키가 연결되면 참여할 수 있습니다.";
+    member.check.title = usable ? "" : "선택할 수 있습니다. 실제 답변에는 API 연결이 필요합니다.";
   }
   updateParticipation();
 }
