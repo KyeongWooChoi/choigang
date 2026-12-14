@@ -43,6 +43,22 @@ nav button:hover, nav button:focus-visible { background: #e8f4ff; border-color: 
 .search-hit .bubble { outline: 2px solid #e1ad2b; }
 .search-hit mark { background: #ffe478; color: #142e51; }
 #history-text { white-space: pre-wrap; overflow: auto; overflow-wrap: anywhere; max-height: 56vh; }
+.archive-note { margin: 8px 0; font-size: .8rem; color: #3e5876; }
+.archive-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.archive-tabs button { font-size: .8rem; padding-inline: 3px; }
+.archive-tabs button[aria-pressed="true"] { background: #c8e4ff; border-color: #477aab; font-weight: bold; }
+#archive-list { display: grid; gap: 5px; margin: 8px 0; max-height: 48dvh; overflow: auto; }
+.archive-item, .archive-empty { min-width: 0; overflow-wrap: anywhere; text-align: left; padding: 6px; }
+.archive-item { color: #143f6a; border: 1px solid #acd0ef; border-radius: 7px; background: #f8fcff; font-size: .82rem; }
+.archive-item time { display: block; margin-top: 3px; color: #486783; font-size: .7rem; }
+.archive-empty { margin: 0; font-size: .8rem; }
+#history-dialog summary { margin: 6px 0; }
+#preview-title { overflow-wrap: anywhere; min-width: 0; }
+#preview-content img, #preview-content video { display: block; max-width: 100%; max-height: 55dvh; margin: 8px auto; }
+#preview-content a { display: inline-block; margin-top: 8px; color: #164b82; }
+.attachment-chips:not([hidden]) { display: flex; gap: 4px; flex-wrap: wrap; margin: 4px 0; }
+.attachment-chips button { max-width: 100%; padding: 3px 6px; overflow-wrap: anywhere; font-size: .75rem; }
+#attach { padding: 3px 6px; font-weight: bold; font-size: 1.2rem; }
 button, select { color: #173861; background: linear-gradient(#f9fcff,#d7eaff); border: 1px solid #85b1d9; border-radius: 9px; padding: 6px 9px; font: inherit; cursor: pointer; }
 button:disabled { opacity: .55; cursor: wait; }
 .body { display: flex; padding: 4px; min-height: 0; flex: 1; }

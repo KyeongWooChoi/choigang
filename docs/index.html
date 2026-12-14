@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#8fbdf2">
   <title>최갱 · AI 대화방</title>
-  <link rel="stylesheet" href="./room.css?v=anchored-menu-1">
-  <script src="./room.js?v=anchored-menu-1" defer></script>
+  <link rel="stylesheet" href="./room.css?v=attachments-1">
+  <script src="./attachment-archive.js?v=attachments-1" defer></script>
+  <script src="./room.js?v=attachments-1" defer></script>
   <script src="./chat-tools.js?v=chat-tools-1" defer></script>
 </head>
 <body>
@@ -50,7 +51,11 @@
       </div>
       <p id="status" role="status"></p>
       <p id="voice-status" role="status" hidden></p>
-      <div class="send"><textarea id="question" name="question" placeholder="메시지를 입력하세요…" required maxlength="8000"></textarea>
+      <div id="pending-files" class="attachment-chips" hidden></div>
+      <p id="attachment-note" class="archive-note" hidden>첨부 원본은 기록에 보관됩니다. AI에는 질문 텍스트가 전송됩니다.</p>
+      <input id="attachment-input" type="file" multiple hidden>
+      <div class="send"><button type="button" id="attach" aria-label="파일 첨부" title="사진·동영상 또는 파일 첨부">＋</button>
+      <textarea id="question" name="question" placeholder="메시지를 입력하세요…" maxlength="8000"></textarea>
       <button type="submit" id="send" aria-label="보내기">➤</button></div>
     </form>
   </main>
@@ -108,10 +113,24 @@
       <button value="cancel">닫기</button><button id="manual-save" value="save">공동 질문에 추가</button>
     </form>
   </dialog>
-  <dialog id="history-dialog">
-    <form method="dialog"><h2>현재 대화 기록</h2>
-      <pre id="history-text"></pre>
-      <button id="demo" type="button">예시 대화 추가</button><button>닫기</button>
+  <dialog id="history-dialog" aria-labelledby="history-title">
+    <form method="dialog">
+      <div class="participant-heading"><h2 id="history-title">기록</h2><button>닫기</button></div>
+      <p class="archive-note">이 브라우저에 보관됩니다. 30일이 지나면 자동으로 정리합니다.</p>
+      <div class="archive-tabs" aria-label="기록 종류">
+        <button type="button" data-archive-kind="media" aria-pressed="true">사진/동영상</button>
+        <button type="button" data-archive-kind="file" aria-pressed="false">파일</button>
+        <button type="button" data-archive-kind="link" aria-pressed="false">링크</button>
+      </div>
+      <div id="archive-list" aria-live="polite"></div>
+      <details><summary>현재 대화 기록</summary><pre id="history-text"></pre></details>
+      <button id="demo" type="button">예시 대화 추가</button>
+    </form>
+  </dialog>
+  <dialog id="attachment-preview" aria-labelledby="preview-title">
+    <form method="dialog">
+      <div class="participant-heading"><h2 id="preview-title">첨부 파일</h2><button>닫기</button></div>
+      <div id="preview-content"></div>
     </form>
   </dialog>
 </body>

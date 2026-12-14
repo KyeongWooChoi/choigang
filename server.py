@@ -69,7 +69,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_header("Vary", "Origin")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
-        if urlsplit(self.path).path in ("/", "/index.html", "/room.js", "/room.css", "/chat-tools.js"):
+        if urlsplit(self.path).path in ("/", "/index.html", "/room.js", "/room.css", "/chat-tools.js", "/attachment-archive.js"):
             self.send_header("Cache-Control", "no-cache")
         super().end_headers()
 

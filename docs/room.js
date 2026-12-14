@@ -32,7 +32,7 @@ function element(tag, text, className) {
   return value;
 }
 
-function message(sender, text, {user = false, model = "", answers = {}, errors = {}} = {}) {
+function message(sender, text, {user = false, model = "", answers = {}, errors = {}, attachments = []} = {}) {
   const row = element("article", "", user ? "row user" : "row");
   const icon = user ? element("img", "", "avatar host") : element("span", model || "AI", "avatar ai");
   if (user) {
@@ -45,6 +45,7 @@ function message(sender, text, {user = false, model = "", answers = {}, errors =
   const bubble = element("div", "", "bubble");
   const body = element("div", text);
   bubble.append(body);
+  if (attachments.length) bubble.append(attachmentArchive.attachmentChips(attachments));
   const entries = [...Object.entries(answers), ...Object.entries(errors).map(([name, error]) => [name, "오류 · " + error])];
   if (entries.length) {
     const details = element("details");
@@ -334,6 +335,7 @@ get("view-history").onclick = () => {
   roomMenu.hidePopover();
   get("history-text").textContent = get("messages").innerText;
   get("history-dialog").showModal();
+  attachmentArchive.renderArchive();
 };
 get("workbox").onclick = () => {
   roomMenu.hidePopover();
@@ -373,19 +375,37 @@ get("question").addEventListener("keydown", event => {
 get("composer").addEventListener("submit", async event => {
   event.preventDefault();
   if (busy || (remembered && !connection)) return;
-  const question = get("question").value.trim();
+  const currentInput = get("question").value;
+  const question = currentInput.trim();
+  const files = attachmentArchive.pendingFiles();
   const currentMode = mode();
   const model = get("model").value;
   const members = activeMembers();
   const manual = currentMode === "team" && draft?.question === question ? draft.answers : {};
-  if (!question) return;
-  if (!members.includes(model)) {
+  if (!question && !files.length) return;
+  if (question && !members.includes(model)) {
     get("status").textContent = "참여 인원에서 대화할 AI를 먼저 체크하세요.";
     return;
   }
   busy = get("send").disabled = get("connect").disabled = true;
-  get("question").value = "";
-  message("최갱 · " + modes[currentMode], question, {user: true});
+  let attachments;
+  try {
+    attachments = await attachmentArchive.save(question, files);
+  } catch (error) {
+    busy = get("send").disabled = get("connect").disabled = false;
+    get("status").textContent = error.name === "QuotaExceededError"
+      ? "브라우저 저장 공간이 부족합니다. 첨부 파일을 줄인 뒤 다시 보내세요."
+      : "첨부나 링크를 기록에 저장하지 못했습니다. 브라우저 저장소 설정을 확인하세요.";
+    return;
+  }
+  if (get("question").value === currentInput) get("question").value = "";
+  attachmentArchive.markSent(files);
+  message("최갱 · " + modes[currentMode], question, {user: true, attachments});
+  if (!question) {
+    busy = get("send").disabled = get("connect").disabled = false;
+    get("status").textContent = "첨부를 기록에 보관했습니다.";
+    return;
+  }
   const team = currentMode === "team";
   const nickname = displayName(model);
   const badge = {model: team ? "" : nickname};
