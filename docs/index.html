@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>최갱 · AI 대화방</title>
-  <link rel="stylesheet" href="./room.css?v=remember-1">
-  <script src="./room.js?v=remember-1" defer></script>
+  <link rel="stylesheet" href="./room.css?v=github-1">
+  <script src="./room.js?v=github-1" defer></script>
 </head>
 <body>
   <main class="room">
@@ -17,6 +17,12 @@
         <button id="connect" type="button" aria-label="AI 서버 연결 설정"></button>
       </nav>
     </header>
+    <div id="account-bar" class="account-bar" hidden>
+      <a id="github-login" href="https://choigang.onrender.com/auth/github">GitHub로 로그인</a>
+      <form id="github-logout" action="/auth/logout" method="post" hidden>
+        <span>최갱 로그인됨</span><button type="submit">로그아웃</button>
+      </form>
+    </div>
     <div class="body">
       <section id="messages" aria-label="대화 기록" role="log" tabindex="0"></section>
       <aside><h2>AI 세자매</h2><div id="members"></div></aside>

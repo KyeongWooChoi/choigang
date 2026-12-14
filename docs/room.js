@@ -9,7 +9,9 @@ const examples = {
 };
 const modes = {chat: "일반 대화", single: "단일 AI 질문", team: "공동 질문"};
 const storageKey = "choigang.connection.v1";
-const defaultOrigin = location.hostname === "kyeongwoochoi.github.io" ? "https://choigang.onrender.com" : "";
+const hostedOrigin = "https://choigang.onrender.com";
+const pages = location.hostname === "kyeongwoochoi.github.io";
+const defaultOrigin = pages || location.origin === hostedOrigin ? hostedOrigin : "";
 const selected = {};
 let history = [];
 let draft = null;
@@ -123,7 +125,8 @@ function showDemo() {
 }
 
 async function callServer(config, path, payload) {
-  const request = {headers: {Authorization: "Bearer " + config.token}, signal: AbortSignal.timeout(175000)};
+  const headers = config.token ? {Authorization: "Bearer " + config.token} : {};
+  const request = {headers, signal: AbortSignal.timeout(175000)};
   if (payload) {
     request.method = "POST";
     request.headers["Content-Type"] = "application/json";
@@ -135,7 +138,56 @@ async function callServer(config, path, payload) {
   return result;
 }
 
+async function restoreGitHubLogin() {
+  if (pages) {
+    get("account-bar").hidden = false;
+    return false;
+  }
+  if (location.origin !== hostedOrigin) return false;
+
+  const config = {origin: location.origin};
+  try {
+    const session = await callServer(config, "/api/session");
+    if (!session.enabled) {
+      if (new URLSearchParams(location.search).get("login") === "unavailable") {
+        get("status").textContent = "GitHub 로그인 설정을 아직 완료하지 않았습니다.";
+        return true;
+      }
+      return false;
+    }
+    get("account-bar").hidden = false;
+    get("github-login").hidden = session.signedIn;
+    get("github-logout").hidden = !session.signedIn;
+    if (session.signedIn) {
+      const health = await callServer(config, "/api/providers");
+      connection = config;
+      updateModels(health.providers);
+      get("send").disabled = !health.providers.length;
+      get("status").textContent = health.providers.length ? "AI 서버 연결됨 · GitHub 로그인 유지 중" : "GitHub 로그인됨 · 서버에 AI API 키가 필요합니다.";
+      return true;
+    }
+    if (remembered) return false;
+    updateModels([]);
+    get("send").disabled = true;
+    const error = new URLSearchParams(location.search).get("login");
+    const status = {
+      denied: "최갱 소유자 GitHub 계정으로 로그인해 주세요.",
+      expired: "로그인 요청이 만료되었습니다. 다시 시도해 주세요.",
+      failed: "GitHub 로그인에 실패했습니다. 다시 시도해 주세요.",
+    };
+    get("status").textContent = status[error] || "GitHub로 로그인하면 실제 AI에 질문할 수 있습니다.";
+    return true;
+  } catch {
+    get("status").textContent = "로그인 상태를 확인하지 못했습니다. 잠시 뒤 다시 열어 주세요.";
+    return true;
+  }
+}
+
 get("connect").onclick = () => {
+  if (connection && !connection.token) {
+    get("status").textContent = "GitHub 로그인으로 연결되어 있습니다. 연결을 바꾸려면 로그아웃하세요.";
+    return;
+  }
   get("endpoint").value = connection?.origin || remembered?.origin || defaultOrigin;
   get("token").value = "";
   get("token").placeholder = connection || remembered ? "같은 서버의 기존 토큰을 사용하려면 비워 두세요" : "";
@@ -287,6 +339,7 @@ get("composer").addEventListener("submit", async event => {
 });
 
 async function initialize() {
+  if (await restoreGitHubLogin()) return;
   if (!remembered) {
     updateModels(Object.keys(providers));
     showDemo();

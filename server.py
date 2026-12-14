@@ -6,7 +6,9 @@ import os
 import sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
+
+import github_login
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "desktop"))
@@ -60,7 +62,23 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
             self.send_header("Vary", "Origin")
         self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
         super().end_headers()
+
+    def log_request(self, code="-", size="-"):
+        # The callback query contains a short-lived authorization code.
+        self.log_message('"%s %s %s" %s %s', self.command, urlsplit(self.path).path,
+                         self.request_version, str(code), str(size))
+
+    def redirect(self, location, *cookies):
+        self.send_response(303)
+        self.send_header("Location", location)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", "0")
+        for value in cookies:
+            if value:
+                self.send_header("Set-Cookie", value)
+        self.end_headers()
 
     def reply(self, code, value):
         body = json.dumps(value, ensure_ascii=False).encode("utf-8")
@@ -75,6 +93,10 @@ class Handler(SimpleHTTPRequestHandler):
         expected = ("Bearer " + TOKEN).encode("utf-8")
         actual = self.headers.get("Authorization", "").encode("utf-8")
         origin = self.headers.get("Origin")
+        if github_login.signed_in(self.headers) and (
+            origin == github_login.PUBLIC_ORIGIN or (self.command == "GET" and not origin)
+        ):
+            return True
         local = origin == f"http://{self.headers.get('Host')}"
         if (origin and origin != ORIGIN and not local) or not hmac.compare_digest(expected, actual):
             self.reply(403, {"error": "서버 접속 토큰이나 허용된 웹사이트 주소를 확인하세요."})
@@ -89,8 +111,28 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
-        path = urlsplit(self.path).path
-        if path == "/api/providers":
+        url = urlsplit(self.path)
+        path = url.path
+        if path == "/auth/github":
+            if not github_login.enabled():
+                self.redirect("/?login=unavailable")
+            elif github_login.signed_in(self.headers):
+                self.redirect("/")
+            else:
+                self.redirect(*github_login.start())
+        elif path == "/auth/github/callback":
+            if not github_login.enabled():
+                self.redirect("/?login=unavailable")
+                return
+            try:
+                error, session = github_login.finish(self.headers, parse_qs(url.query))
+            except (OSError, ValueError):
+                error, session = "failed", ""
+            target = f"/?login={error}" if error else "/"
+            self.redirect(target, github_login.cookie(github_login.STATE_COOKIE, "", 0), session)
+        elif path == "/api/session":
+            self.reply(200, {"enabled": github_login.enabled(), "signedIn": github_login.signed_in(self.headers)})
+        elif path == "/api/providers":
             if self.authorized():
                 self.reply(200, {"providers": list(SETTINGS)})
         elif path.startswith("/api/"):
@@ -99,7 +141,14 @@ class Handler(SimpleHTTPRequestHandler):
             super().do_GET()
 
     def do_POST(self):
-        if urlsplit(self.path).path != "/api/chat":
+        path = urlsplit(self.path).path
+        if path == "/auth/logout":
+            if not github_login.enabled() or self.headers.get("Origin") != github_login.PUBLIC_ORIGIN:
+                self.reply(403, {"error": "최갱 사이트에서 로그아웃해 주세요."})
+                return
+            self.redirect("/", github_login.cookie(github_login.SESSION_COOKIE, "", 0))
+            return
+        if path != "/api/chat":
             self.reply(404, {"error": "지원하지 않는 경로입니다."})
             return
         if not self.authorized():
