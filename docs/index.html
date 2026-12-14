@@ -5,15 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#a6d2fa">
   <title>최갱 · AI 대화방</title>
-  <link rel="stylesheet" href="./room.css?v=member-status-2">
-  <script src="./room.js?v=member-status-2" defer></script>
+  <link rel="stylesheet" href="./room.css?v=chat-tools-1">
+  <script src="./room.js?v=chat-tools-1" defer></script>
+  <script src="./chat-tools.js?v=chat-tools-1" defer></script>
 </head>
 <body>
   <main class="room">
     <header>
       <div class="title-art">
         <img class="chrome" src="./assets/header.png" alt=""><img class="portrait" src="./assets/choigaeng.png" alt=""><h1>최갱 · AI 대화방</h1>
-        <button id="expand" type="button" aria-label="전체 화면" title="전체 화면" hidden><span aria-hidden="true">⛶</span></button>
+        <div class="title-tools">
+          <button id="search-toggle" type="button" aria-label="대화 기록 검색" title="대화 기록 검색" aria-controls="history-search" aria-expanded="false"><span class="icon-search" aria-hidden="true"></span></button>
+          <button id="voice-question" type="button" aria-label="음성 질문" title="음성 질문" aria-pressed="false"><span class="icon-mic" aria-hidden="true"></span></button>
+        </div>
       </div>
       <div class="participant-strip">
         <button id="participants" type="button" aria-haspopup="dialog" aria-controls="participant-dialog">
@@ -28,6 +32,13 @@
         <button id="refresh" type="button"><span aria-hidden="true">↻</span> 새로고침</button>
       </nav>
     </header>
+    <form id="history-search" class="history-search" role="search" aria-label="대화 기록 검색" hidden>
+      <input id="search-query" type="search" aria-label="검색어" placeholder="대화에서 단어 찾기" autocomplete="off">
+      <span id="search-result" role="status"></span>
+      <button id="previous-match" type="button" aria-label="이전 검색 결과" disabled>↑</button>
+      <button id="next-match" type="submit" aria-label="다음 검색 결과" disabled>↓</button>
+      <button id="close-search" type="button" aria-label="검색 닫기">×</button>
+    </form>
     <div id="account-bar" class="account-bar" hidden>
       <a id="github-login" href="https://choigang.onrender.com/auth/github">GitHub로 로그인</a>
       <form id="github-logout" action="/auth/logout" method="post" hidden>
@@ -46,6 +57,7 @@
         <button id="manual" type="button" hidden>뮤즈 · 피클 답변 추가</button>
       </div>
       <p id="status" role="status"></p>
+      <p id="voice-status" role="status" hidden></p>
       <div class="send"><textarea id="question" name="question" placeholder="메시지를 입력하세요…" required maxlength="8000"></textarea>
       <button type="submit" id="send" aria-label="보내기">➤</button></div>
     </form>

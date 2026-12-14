@@ -296,21 +296,6 @@ get("demo").onclick = () => {
 };
 get("focus-chat").onclick = () => get("question").focus();
 get("refresh").onclick = () => location.reload();
-const expand = get("expand");
-expand.hidden = !document.fullscreenEnabled;
-expand.onclick = async () => {
-  try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else await document.documentElement.requestFullscreen();
-  } catch {
-    get("status").textContent = "이 브라우저에서는 창의 최대화 버튼을 사용해 주세요.";
-  }
-};
-document.addEventListener("fullscreenchange", () => {
-  const label = document.fullscreenElement ? "전체 화면 종료" : "전체 화면";
-  expand.setAttribute("aria-label", label);
-  expand.title = label;
-});
 get("view-history").onclick = () => {
   get("history-text").textContent = get("messages").innerText;
   get("history-dialog").showModal();
