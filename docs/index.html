@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>최갱 · AI 대화방</title>
+  <link rel="stylesheet" href="./room.css">
+  <script src="./room.js" defer></script>
+</head>
+<body>
+  <main class="room">
+    <header><img class="chrome" src="./assets/header.png" alt=""><img class="portrait" src="./assets/choigaeng.png" alt=""><h1>최갱 · AI 대화방</h1>
+      <nav aria-label="최갱 메뉴">
+        <button id="focus-chat" type="button" aria-label="대화방"></button>
+        <button id="view-history" type="button" aria-label="기록"></button>
+        <button id="workbox" type="button" aria-label="작업함 · 뮤즈와 피클 답변 추가"></button>
+        <button id="connect" type="button" aria-label="AI 서버 연결 설정"></button>
+      </nav>
+    </header>
+    <div class="body">
+      <section id="messages" aria-label="대화 기록" role="log" tabindex="0"></section>
+      <aside><h2>AI 세자매</h2><div id="members"></div></aside>
+    </div>
+    <form id="composer">
+      <div class="modes">
+        <label><input type="radio" name="mode" value="chat" checked>일반 대화</label>
+        <label><input type="radio" name="mode" value="single">단일 AI 질문</label>
+        <label><input type="radio" name="mode" value="team">공동 질문</label>
+        <label>모델 <select id="model" name="model"></select></label>
+        <button id="manual" type="button" hidden>뮤즈 · 피클 답변 추가</button>
+      </div>
+      <p id="status" role="status"></p>
+      <div class="send"><textarea id="question" name="question" placeholder="메시지를 입력하세요…" required maxlength="8000"></textarea>
+      <button type="submit" id="send" aria-label="보내기">➤</button></div>
+    </form>
+  </main>
+  <dialog id="settings">
+    <form method="dialog"><h2>AI 서버 연결</h2>
+      <p>연결을 비워 두면 예시 모드로 작동합니다.</p>
+      <label>서버 주소 <input id="endpoint" type="url" placeholder="https://example.com"></label>
+      <label>서버 접속 토큰 <input id="token" type="password" autocomplete="off"></label>
+      <p id="setting-error" role="alert"></p>
+      <button value="cancel">닫기</button><button value="save">연결 확인</button>
+    </form>
+  </dialog>
+  <dialog id="manual-dialog">
+    <form method="dialog"><h2>뮤즈 · 피클 답변 추가</h2>
+      <p>각 앱에 입력창과 같은 질문을 보내고 답변을 붙여 넣으세요.</p>
+      <label>뮤즈 <textarea id="muse" maxlength="8000"></textarea></label>
+      <label>피클 <textarea id="pickle" maxlength="8000"></textarea></label>
+      <button value="cancel">닫기</button><button value="save">공동 질문에 추가</button>
+    </form>
+  </dialog>
+  <dialog id="history-dialog">
+    <form method="dialog"><h2>현재 대화 기록</h2>
+      <pre id="history-text"></pre>
+      <button id="demo" type="button">예시 대화 추가</button><button>닫기</button>
+    </form>
+  </dialog>
+</body>
+</html>

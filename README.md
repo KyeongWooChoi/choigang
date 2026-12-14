@@ -1,1 +1,23 @@
-# -
+# 최갱
+
+파란색 메신저 화면에서 일반 대화, 단일 AI 질문, 공동 질문을 한 곳에서 사용합니다. 기존 Windows 앱은 `desktop/`, GitHub Pages에서 서비스할 웹 화면은 `docs/`에 있습니다.
+
+## GitHub Pages
+
+이 폴더를 GitHub 저장소에 푸시합니다. 저장소의 **Settings → Pages → Deploy from a branch**에서 **main /docs**를 선택하면 웹 화면이 게시됩니다. 웹 화면은 서버 연결 전에는 예시 모드로 실행됩니다.
+
+## 실제 AI 연결
+
+공식 API 호출은 함께 제공하는 파이썬 서버에서 처리합니다. `desktop/.env.example`을 `desktop/.env`로 복사해 쓸 서비스의 API 키를 작성하거나 서버 환경 변수로 등록하세요. 실제 키 파일과 서버 접속 토큰은 GitHub에 올리지 마세요.
+
+로컬에서 테스트하려면 Python 3.10 이상에서 다음을 실행하세요.
+
+```powershell
+$env:CHOIGAENG_TOKEN = python -c "import secrets; print(secrets.token_urlsafe(32))"
+Write-Host $env:CHOIGAENG_TOKEN
+python server.py
+```
+
+[로컬 최갱](http://127.0.0.1:8765)을 연 다음 **연결 설정**에 서버 주소와 위에서 생성한 접속 토큰을 입력합니다. 웹 화면은 토큰을 현재 탭 메모리에만 보관합니다.
+
+GitHub Pages에서 실제 AI 요청을 보내려면 별도 HTTPS 서버에 `server.py`를 배포하고 `CHOIGAENG_ORIGIN`을 Pages 사이트의 출처로 설정하세요. 예를 들어 Pages 주소가 `https://account.github.io/choigaeng/`라면 허용 값은 `https://account.github.io`입니다. 호스팅 환경에서 요구하면 `CHOIGAENG_HOST=0.0.0.0`과 제공된 `PORT`를 설정합니다. API 호출과 비용은 서버에 등록한 계정에 귀속됩니다. 뮤즈와 피클은 수동으로 답변을 추가합니다.

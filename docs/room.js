@@ -1,0 +1,232 @@
+"use strict";
+
+const get = id => document.getElementById(id);
+const providers = {"ChatGPT": "gpt", "Claude": "claude", "Gemini": "gemini"};
+const examples = {
+  ChatGPT: "신규 타깃층의 유입 경로를 분석하고 채널별 전환율을 비교하세요.",
+  Claude: "보고서를 캠페인 실적과 다음 주 실험 계획으로 구성하세요.",
+  Gemini: "SNS 소재 두 가지를 시험하고 클릭률과 전환율을 비교하세요."
+};
+const modes = {chat: "일반 대화", single: "단일 AI 질문", team: "공동 질문"};
+const selected = {};
+let history = [];
+let draft = null;
+let connection = null;
+let busy = false;
+const mode = () => document.querySelector('input[name="mode"]:checked').value;
+
+function element(tag, text, className) {
+  const value = document.createElement(tag);
+  if (text) value.textContent = text;
+  if (className) value.className = className;
+  return value;
+}
+
+function message(sender, text, {user = false, answers = {}, errors = {}} = {}) {
+  const row = element("article", "", user ? "row user" : "row");
+  const icon = element("img", "", "avatar");
+  icon.src = user ? "./assets/user.png" : "./assets/choigaeng.png";
+  icon.alt = "";
+  const column = element("div", "", "message");
+  const label = element("span", sender, "sender");
+  const bubble = element("div", "", "bubble");
+  const body = element("div", text);
+  bubble.append(body);
+  const entries = [...Object.entries(answers), ...Object.entries(errors).map(([name, error]) => [name, "오류 · " + error])];
+  if (entries.length) {
+    const details = element("details");
+    details.append(element("summary", "개별 답변 · 상세보기"));
+    for (const [name, answer] of entries) {
+      const paragraph = element("p");
+      paragraph.append(element("strong", name), document.createElement("br"), document.createTextNode(answer));
+      details.append(paragraph);
+    }
+    bubble.append(details);
+  }
+  column.append(label, bubble);
+  row.append(icon, column);
+  get("messages").append(row);
+  get("messages").scrollTop = get("messages").scrollHeight;
+  return body;
+}
+
+for (const [name, image] of Object.entries(providers)) {
+  const card = element("div", "", "member");
+  const portrait = element("img");
+  portrait.src = "./assets/" + image + ".png";
+  portrait.alt = name;
+  const check = element("input");
+  check.type = "checkbox";
+  check.checked = true;
+  check.setAttribute("aria-label", name + " 공동 질문 참여");
+  const state = element("small", "예시 모드");
+  selected[name] = {check, state};
+  card.append(portrait, check, state);
+  get("members").append(card);
+}
+
+function updateModels(available) {
+  const dropdown = get("model");
+  dropdown.replaceChildren();
+  for (const name of Object.keys(providers)) {
+    const usable = available.includes(name);
+    dropdown.add(new Option(name, name, false, usable && !dropdown.value));
+    dropdown.options[dropdown.options.length - 1].disabled = !usable;
+    selected[name].check.disabled = !usable;
+    selected[name].state.textContent = connection ? (usable ? "참여 가능" : "키 필요") : "예시 모드";
+  }
+  dropdown.value = available[0] || "";
+}
+
+function readyStatus() {
+  get("status").textContent = connection ? "AI 서버 연결됨" : "예시 모드 · 실제 AI에 질문하려면 연결 설정을 열어 주세요.";
+}
+
+function showDemo() {
+  message("나 · 공동 질문 예시", "이번 주 마케팅 보고서 정리해줘", {user: true});
+  message("최갱 AI 세자매 · 예시 회의", "ChatGPT · 타깃층 분석\nClaude · 전략 검토\nGemini · SNS 캠페인 제안");
+  message("최갱 · 최종 결론", "신규 타깃층 분석과 SNS 캠페인 제안을 중심으로 구성하고, 현재 실적과 다음 주 비교 지표를 함께 정리하세요.", {answers: examples});
+}
+
+async function callServer(config, path, payload) {
+  const request = {headers: {Authorization: "Bearer " + config.token}, signal: AbortSignal.timeout(175000)};
+  if (payload) {
+    request.method = "POST";
+    request.headers["Content-Type"] = "application/json";
+    request.body = JSON.stringify(payload);
+  }
+  const response = await fetch(config.origin + path, request);
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "서버 요청이 실패했습니다.");
+  return result;
+}
+
+get("connect").onclick = () => {
+  get("endpoint").value = connection?.origin || "";
+  get("token").value = connection?.token || "";
+  get("setting-error").textContent = "";
+  get("settings").showModal();
+};
+get("settings").querySelector("form").addEventListener("submit", async event => {
+  if (event.submitter?.value !== "save") {
+    get("token").value = "";
+    return;
+  }
+  event.preventDefault();
+  const button = event.submitter;
+  button.disabled = true;
+  const endpoint = get("endpoint").value.trim();
+  try {
+    if (endpoint) {
+      const url = new URL(endpoint);
+      const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+      if ((!local || url.protocol !== "http:") && url.protocol !== "https:") throw new Error("HTTPS 서버 주소를 입력하세요.");
+      if (url.username || url.password || url.pathname !== "/" || url.search || url.hash) throw new Error("서버의 기본 주소를 입력하세요.");
+      const config = {origin: url.origin, token: get("token").value};
+      const health = await callServer(config, "/api/providers");
+      if (!health.providers?.length) throw new Error("서버에 연결된 AI API 키가 없습니다.");
+      connection = config;
+      updateModels(health.providers);
+    } else {
+      connection = null;
+      updateModels(Object.keys(providers));
+    }
+    history = [];
+    get("token").value = "";
+    get("settings").close();
+    readyStatus();
+  } catch (error) {
+    get("setting-error").textContent = error instanceof TypeError ? "서버 주소, 실행 상태와 CORS 허용 설정을 확인하세요." : error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+get("demo").onclick = () => {
+  showDemo();
+  get("history-dialog").close();
+};
+get("focus-chat").onclick = () => get("question").focus();
+get("view-history").onclick = () => {
+  get("history-text").textContent = get("messages").innerText;
+  get("history-dialog").showModal();
+};
+get("workbox").onclick = () => {
+  document.querySelector('input[value="team"]').checked = true;
+  get("manual").hidden = false;
+  get("manual").click();
+};
+get("composer").addEventListener("change", () => {
+  get("manual").hidden = mode() !== "team";
+});
+get("manual").onclick = () => {
+  const question = get("question").value.trim();
+  if (!question) {
+    get("status").textContent = "먼저 공동 질문을 입력하세요.";
+    return;
+  }
+  get("muse").value = draft?.question === question ? draft.answers["뮤즈"] || "" : "";
+  get("pickle").value = draft?.question === question ? draft.answers["피클"] || "" : "";
+  get("manual-dialog").returnValue = "";
+  get("manual-dialog").showModal();
+};
+get("manual-dialog").addEventListener("close", event => {
+  if (event.target.returnValue !== "save") return;
+  const answers = Object.fromEntries([["뮤즈", get("muse").value.trim()], ["피클", get("pickle").value.trim()]].filter(([, text]) => text));
+  draft = {question: get("question").value.trim(), answers};
+  get("status").textContent = "공동 질문에 추가한 답변 " + Object.keys(answers).length + "개";
+});
+
+get("question").addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
+    event.preventDefault();
+    get("composer").requestSubmit(get("send"));
+  }
+});
+
+get("composer").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (busy) return;
+  const question = get("question").value.trim();
+  const currentMode = mode();
+  const model = get("model").value;
+  const members = Object.keys(selected).filter(name => selected[name].check.checked && !selected[name].check.disabled);
+  const manual = currentMode === "team" && draft?.question === question ? draft.answers : {};
+  if (!question || !model) return;
+  if (currentMode === "team" && !members.length && !Object.keys(manual).length) {
+    get("status").textContent = "공동 질문 참여 AI를 선택하거나 답변을 추가하세요.";
+    return;
+  }
+  busy = get("send").disabled = get("connect").disabled = true;
+  get("question").value = "";
+  message("나 · " + modes[currentMode], question, {user: true});
+  const progress = message(currentMode === "team" ? "최갱 AI 세자매" : model, connection ? "답변을 기다리는 중…" : "예시 모드");
+  try {
+    if (!connection) {
+      if (currentMode === "team") {
+        const answers = Object.fromEntries(members.map(name => [name, examples[name]]));
+        message("최갱 · 공동 질문 예시", "이 답변은 마케팅 보고서를 주제로 작성한 예시입니다. 실제 질문의 답변을 받으려면 서버를 연결하세요.", {answers: {...answers, ...manual}});
+      }
+      else message(model + " · 예시", examples[model]);
+      return;
+    }
+    const result = await callServer(connection, "/api/chat", {mode: currentMode, question, model, members, manual, history});
+    progress.textContent = currentMode === "team" ? "공동 질문 처리 완료" : "응답 수신";
+    const sender = currentMode === "team" ? "최갱 · 최종 결론" : currentMode === "chat" ? "최갱 · " + model : model;
+    message(sender, result.final || "답변을 받지 못했습니다. 상세보기를 확인하세요.", result);
+    if (currentMode === "chat" && result.final) {
+      history = [...history, {role: "user", content: question}, {role: "assistant", content: result.final}].slice(-12);
+    }
+    if (currentMode === "team") draft = null;
+  } catch (error) {
+    progress.textContent = error.message;
+    if (!get("question").value) get("question").value = question;
+  } finally {
+    busy = get("send").disabled = get("connect").disabled = false;
+    readyStatus();
+  }
+});
+
+updateModels(Object.keys(providers));
+showDemo();
+readyStatus();
