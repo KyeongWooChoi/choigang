@@ -1,7 +1,12 @@
 "use strict";
 
 const get = id => document.getElementById(id);
-const providers = {"ChatGPT": "gpt", "Claude": "claude", "Gemini": "gemini"};
+const providers = {
+  ChatGPT: {name: "지니", image: "gpt", ratio: 133 / 199},
+  Claude: {name: "로디", image: "claude", ratio: 133 / 200},
+  Gemini: {name: "미나", image: "gemini", ratio: 133 / 222}
+};
+const displayName = value => value.split(" · ").map(part => providers[part]?.name || part).join(" · ");
 const examples = {
   ChatGPT: "신규 타깃층의 유입 경로를 분석하고 채널별 전환율을 비교하세요.",
   Claude: "보고서를 캠페인 실적과 다음 주 실험 계획으로 구성하세요.",
@@ -46,7 +51,7 @@ function message(sender, text, {user = false, model = "", answers = {}, errors =
     details.append(element("summary", "개별 답변 · 상세보기"));
     for (const [name, answer] of entries) {
       const paragraph = element("p");
-      paragraph.append(element("strong", name), document.createElement("br"), document.createTextNode(answer));
+      paragraph.append(element("strong", displayName(name)), document.createElement("br"), document.createTextNode(answer));
       details.append(paragraph);
     }
     bubble.append(details);
@@ -58,18 +63,25 @@ function message(sender, text, {user = false, model = "", answers = {}, errors =
   return body;
 }
 
-for (const [name, image] of Object.entries(providers)) {
+for (const [id, {name, image, ratio}] of Object.entries(providers)) {
   const card = element("div", "", "member");
+  const slot = element("div", "", "portrait-slot");
+  const frame = element("div", "", "portrait-frame");
+  frame.style.setProperty("--portrait-ratio", ratio);
   const portrait = element("img");
   portrait.src = "./assets/" + image + ".png";
   portrait.alt = name;
+  const nameplate = element("span", name, "member-name");
+  nameplate.setAttribute("aria-hidden", "true");
+  frame.append(portrait, nameplate);
+  slot.append(frame);
   const check = element("input");
   check.type = "checkbox";
   check.checked = true;
   check.setAttribute("aria-label", name + " 공동 질문 참여");
   const state = element("small", "예시 모드");
-  selected[name] = {check, state};
-  card.append(portrait, check, state);
+  selected[id] = {check, state};
+  card.append(slot, check, state);
   get("members").append(card);
 }
 
@@ -78,7 +90,7 @@ function updateModels(available) {
   dropdown.replaceChildren();
   for (const name of Object.keys(providers)) {
     const usable = available.includes(name);
-    dropdown.add(new Option(name, name, false, usable && !dropdown.value));
+    dropdown.add(new Option(displayName(name), name, false, usable && !dropdown.value));
     dropdown.options[dropdown.options.length - 1].disabled = !usable;
     selected[name].check.disabled = !usable;
     selected[name].state.textContent = connection ? (usable ? "참여 가능" : "키 필요") : "예시 모드";
@@ -120,7 +132,7 @@ function readyStatus() {
 
 function showDemo() {
   message("최갱 · 공동 질문 예시", "이번 주 마케팅 보고서 정리해줘", {user: true});
-  message("AI 세자매 · 예시 회의", "ChatGPT · 타깃층 분석\nClaude · 전략 검토\nGemini · SNS 캠페인 제안");
+  message("AI 세자매 · 예시 회의", "지니 · 타깃층 분석\n로디 · 전략 검토\n미나 · SNS 캠페인 제안");
   message("AI 세자매 · 최종 결론", "신규 타깃층 분석과 SNS 캠페인 제안을 중심으로 구성하고, 현재 실적과 다음 주 비교 지표를 함께 정리하세요.", {answers: examples});
 }
 
@@ -326,20 +338,21 @@ get("composer").addEventListener("submit", async event => {
   get("question").value = "";
   message("최갱 · " + modes[currentMode], question, {user: true});
   const team = currentMode === "team";
-  const badge = {model: team ? "" : {ChatGPT: "GPT", Claude: "C", Gemini: "G"}[model]};
-  const progress = message(team ? "AI 세자매" : model, connection ? "답변을 기다리는 중…" : "예시 모드", badge);
+  const nickname = displayName(model);
+  const badge = {model: team ? "" : nickname};
+  const progress = message(team ? "AI 세자매" : nickname, connection ? "답변을 기다리는 중…" : "예시 모드", badge);
   try {
     if (!connection) {
       if (currentMode === "team") {
         const answers = Object.fromEntries(members.map(name => [name, examples[name]]));
         message("AI 세자매 · 공동 질문 예시", "이 답변은 마케팅 보고서를 주제로 작성한 예시입니다. 실제 질문의 답변을 받으려면 서버를 연결하세요.", {answers: {...answers, ...manual}});
       }
-      else message(model + " · 예시", examples[model], badge);
+      else message(nickname + " · 예시", examples[model], badge);
       return;
     }
     const result = await callServer(connection, "/api/chat", {mode: currentMode, question, model, members, manual, history});
     progress.textContent = currentMode === "team" ? "공동 질문 처리 완료" : "응답 수신";
-    const sender = team ? "AI 세자매 · 최종 결론" : model;
+    const sender = team ? "AI 세자매 · 최종 결론" : nickname;
     message(sender, result.final || "답변을 받지 못했습니다. 상세보기를 확인하세요.", {...result, ...badge});
     if (currentMode === "chat" && result.final) {
       history = [...history, {role: "user", content: question}, {role: "assistant", content: result.final}].slice(-12);

@@ -125,7 +125,7 @@ def ask(service, credential, system, prompt, history=()):
     return answer
 
 
-def compare(question, selected, manual, settings, reviewer, on_review, on_answer=None):
+def compare(question, selected, manual, settings, reviewer, on_review, on_answer=None, *, answer_labels=None):
     answers = {}
     errors = {}
     with ThreadPoolExecutor(max_workers=len(PROVIDERS)) as pool:
@@ -146,7 +146,8 @@ def compare(question, selected, manual, settings, reviewer, on_review, on_answer
     if not answers:
         return "", answers, errors
     on_review(reviewer)
-    payload = json.dumps({"question": question, "answers": answers}, ensure_ascii=False)
+    labeled_answers = {answer_labels.get(name, name): answer for name, answer in answers.items()} if answer_labels else answers
+    payload = json.dumps({"question": question, "answers": labeled_answers}, ensure_ascii=False)
     try:
         final = ask(reviewer, settings[reviewer], REVIEW_RULE, payload)
     except ApiError as error:

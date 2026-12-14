@@ -17,6 +17,7 @@ from engine import ANSWER_RULE, ApiError, ask, compare, load_settings
 SETTINGS = {name: pair for name, pair in load_settings().items() if pair[0]}
 ORIGIN = os.getenv("CHOIGAENG_ORIGIN", "").rstrip("/")
 TOKEN = os.getenv("CHOIGAENG_TOKEN", "")
+DISPLAY_NAMES = {"ChatGPT": "지니", "Claude": "로디", "Gemini": "미나"}
 
 
 def chat(data):
@@ -47,7 +48,10 @@ def chat(data):
         raise ValueError
     if not members and not manual:
         raise ValueError
-    final, answers, errors = compare(question, list(dict.fromkeys(members)), manual, SETTINGS, model, lambda _: None)
+    final, answers, errors = compare(
+        question, list(dict.fromkeys(members)), manual, SETTINGS, model, lambda _: None,
+        answer_labels=DISPLAY_NAMES,
+    )
     return {"final": final, "answers": answers, "errors": errors}
 
 
