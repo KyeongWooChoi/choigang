@@ -97,8 +97,46 @@ const closeParticipantsButton = get("close-participants");
 const participantHostImage = participantPanel.querySelector(".participant-host img");
 participantHostImage.src = participantHostImage.src;
 let participantWindow = null;
+let followParticipantWindow = null;
+
+function participantWindowPosition(width) {
+  const screenLeft = screen.availLeft ?? 0;
+  const screenRight = screenLeft + screen.availWidth;
+  // Chrome app windows can report the containing browser width as outerWidth.
+  const chatRight = screenX + Math.min(outerWidth || innerWidth, innerWidth + 16);
+  const left = chatRight + width <= screenRight
+    ? chatRight
+    : Math.max(screenLeft, screenX - width);
+  return {left, top: screenY};
+}
+
+function dockParticipantWindow(popup) {
+  let previousPosition = "";
+  const dock = () => {
+    if (popup.closed) {
+      restoreParticipants();
+      return;
+    }
+    const {left, top} = participantWindowPosition(popup.outerWidth || 314);
+    const position = `${left},${top}`;
+    if (position === previousPosition) return;
+    previousPosition = position;
+    popup.moveTo(left, top);
+  };
+  dock();
+  followParticipantWindow = window.setInterval(dock, 250);
+  // Reapply after Chrome finishes creating and placing the native window.
+  window.setTimeout(() => {
+    if (participantWindow === popup) {
+      previousPosition = "";
+      dock();
+    }
+  }, 350);
+}
 
 function restoreParticipants() {
+  window.clearInterval(followParticipantWindow);
+  followParticipantWindow = null;
   participantHome.append(participantPanel);
   participantPanel.hidden = true;
   participantsButton.setAttribute("aria-expanded", "false");
@@ -116,9 +154,9 @@ function openParticipants() {
   if (matchMedia("(any-pointer: fine)").matches) {
     const width = 314;
     const height = Math.min(620, screen.availHeight);
-    const left = screenX + outerWidth + 8;
+    const {left, top} = participantWindowPosition(width + 16);
     const popup = window.open("", "_blank",
-      `popup,width=${width},height=${height},left=${left},top=${screenY}`);
+      `popup,width=${width},height=${height},left=${left},top=${top}`);
     if (popup) {
       participantWindow = popup;
       const doc = popup.document;
@@ -134,6 +172,7 @@ function openParticipants() {
         if (participantWindow === popup) restoreParticipants();
       }, {once: true});
       popup.focus();
+      dockParticipantWindow(popup);
     }
   }
   participantPanel.hidden = false;
