@@ -597,6 +597,12 @@ get("composer").addEventListener("submit", async event => {
     }
     const result = await callServer(connection, "/api/chat", {mode: currentMode, question, model, members, manual, history});
     progress.textContent = team ? "응답 수신 완료" : "응답 수신";
+    const emailStatus = {
+      sent: "Gmail 전송됨",
+      failed: "Gmail 전송 실패",
+      unconfigured: "Gmail 연결 필요"
+    };
+    if (emailStatus[result.email]) progress.textContent += " · " + emailStatus[result.email];
     const sender = team ? "AI 세자매 · 최종 결론" : nickname;
     message(sender, result.final || "답변을 받지 못했습니다. 상세보기를 확인하세요.", {...result, ...badge});
     if (currentMode === "chat" && result.final) {

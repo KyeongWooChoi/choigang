@@ -8,6 +8,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+import gmail_delivery
 import github_login
 
 ROOT = Path(__file__).resolve().parent
@@ -170,7 +171,16 @@ class Handler(SimpleHTTPRequestHandler):
             self.connection.settimeout(None)
             if not isinstance(data, dict):
                 raise ValueError
-            self.reply(200, chat(data))
+            result = chat(data)
+            team = data["mode"] == "team"
+            expected = list(dict.fromkeys(data["members"])) + list(data.get("manual", {})) if team else [data["model"]]
+            answers = result["answers"] if team else {data["model"]: result["final"]}
+            if all(answers.get(name, "").strip() for name in expected):
+                labeled = [(DISPLAY_NAMES.get(name, name), answers[name]) for name in expected]
+                result["email"] = gmail_delivery.send_conversation(
+                    data["question"].strip(), labeled, result["final"] if team else "",
+                )
+            self.reply(200, result)
         except (ValueError, OSError):
             self.reply(400, {"error": "요청의 형식과 길이를 확인하세요."})
         except ApiError as error:
