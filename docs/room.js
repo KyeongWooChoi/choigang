@@ -84,6 +84,8 @@ for (const [id, {name, image, ratio}] of Object.entries(providers)) {
   card.append(slot, check, state);
   get("members").append(card);
 }
+get("participant-count").textContent = Object.keys(providers).length + 1;
+get("participants").onclick = () => get("participant-dialog").showModal();
 
 function updateModels(available) {
   const dropdown = get("model");

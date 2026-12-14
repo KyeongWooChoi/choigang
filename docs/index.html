@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#a6d2fa">
   <title>최갱 · AI 대화방</title>
-  <link rel="stylesheet" href="./room.css?v=ai-names-1">
-  <script src="./room.js?v=ai-names-1" defer></script>
+  <link rel="stylesheet" href="./room.css?v=members-1">
+  <script src="./room.js?v=members-1" defer></script>
 </head>
 <body>
   <main class="room">
@@ -14,6 +14,11 @@
       <div class="title-art">
         <img class="chrome" src="./assets/header.png" alt=""><img class="portrait" src="./assets/choigaeng.png" alt=""><h1>최갱 · AI 대화방</h1>
         <button id="expand" type="button" aria-label="전체 화면" title="전체 화면" hidden><span aria-hidden="true">⛶</span></button>
+      </div>
+      <div class="participant-strip">
+        <button id="participants" type="button" aria-haspopup="dialog" aria-controls="participant-dialog">
+          <span aria-hidden="true">👤</span> 참여 인원 <span id="participant-count"></span>명
+        </button>
       </div>
       <nav aria-label="최갱 메뉴">
         <button id="focus-chat" type="button">대화방</button>
@@ -31,7 +36,6 @@
     </div>
     <div class="body">
       <section id="messages" aria-label="대화 기록" role="log" tabindex="0"></section>
-      <aside><h2>AI 세자매</h2><div id="members"></div></aside>
     </div>
     <form id="composer">
       <div class="modes">
@@ -46,6 +50,14 @@
       <button type="submit" id="send" aria-label="보내기">➤</button></div>
     </form>
   </main>
+  <dialog id="participant-dialog" aria-labelledby="participant-title">
+    <form method="dialog">
+      <div class="participant-heading"><h2 id="participant-title">대화방 참여자</h2><button type="submit">닫기</button></div>
+      <div class="participant-host"><img src="./assets/choigaeng.png" alt=""><strong>최갱</strong><span>주최자</span></div>
+      <h3>AI 세자매</h3>
+      <div id="members"></div>
+    </form>
+  </dialog>
   <dialog id="settings">
     <form method="dialog"><h2>AI 서버 연결</h2>
       <p>연결을 비워 두면 예시 모드로 작동합니다.</p>
