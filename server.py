@@ -33,7 +33,7 @@ def chat(data):
                 raise ValueError
         if len(history) % 2:
             raise ValueError
-        instruction = "당신은 최갱입니다. 대화 맥락을 이어 자연스럽게 답하세요. " if mode == "chat" else ""
+        instruction = "대화방의 주최자이자 질문자는 최갱입니다. AI 참여자로서 대화 맥락을 이어 자연스럽게 답하세요. " if mode == "chat" else ""
         final = ask(model, SETTINGS[model], instruction + ANSWER_RULE, question, history)
         return {"final": final}
 

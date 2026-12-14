@@ -22,11 +22,14 @@ function element(tag, text, className) {
   return value;
 }
 
-function message(sender, text, {user = false, answers = {}, errors = {}} = {}) {
+function message(sender, text, {user = false, model = "", answers = {}, errors = {}} = {}) {
   const row = element("article", "", user ? "row user" : "row");
-  const icon = element("img", "", "avatar");
-  icon.src = user ? "./assets/user.png" : "./assets/choigaeng.png";
-  icon.alt = "";
+  const icon = user ? element("img", "", "avatar host") : element("span", model || "AI", "avatar ai");
+  if (user) {
+    icon.src = "./assets/choigaeng.png";
+    icon.alt = "";
+  }
+  icon.setAttribute("aria-hidden", "true");
   const column = element("div", "", "message");
   const label = element("span", sender, "sender");
   const bubble = element("div", "", "bubble");
@@ -83,9 +86,9 @@ function readyStatus() {
 }
 
 function showDemo() {
-  message("나 · 공동 질문 예시", "이번 주 마케팅 보고서 정리해줘", {user: true});
-  message("최갱 AI 세자매 · 예시 회의", "ChatGPT · 타깃층 분석\nClaude · 전략 검토\nGemini · SNS 캠페인 제안");
-  message("최갱 · 최종 결론", "신규 타깃층 분석과 SNS 캠페인 제안을 중심으로 구성하고, 현재 실적과 다음 주 비교 지표를 함께 정리하세요.", {answers: examples});
+  message("최갱 · 공동 질문 예시", "이번 주 마케팅 보고서 정리해줘", {user: true});
+  message("AI 세자매 · 예시 회의", "ChatGPT · 타깃층 분석\nClaude · 전략 검토\nGemini · SNS 캠페인 제안");
+  message("AI 세자매 · 최종 결론", "신규 타깃층 분석과 SNS 캠페인 제안을 중심으로 구성하고, 현재 실적과 다음 주 비교 지표를 함께 정리하세요.", {answers: examples});
 }
 
 async function callServer(config, path, payload) {
@@ -199,21 +202,23 @@ get("composer").addEventListener("submit", async event => {
   }
   busy = get("send").disabled = get("connect").disabled = true;
   get("question").value = "";
-  message("나 · " + modes[currentMode], question, {user: true});
-  const progress = message(currentMode === "team" ? "최갱 AI 세자매" : model, connection ? "답변을 기다리는 중…" : "예시 모드");
+  message("최갱 · " + modes[currentMode], question, {user: true});
+  const team = currentMode === "team";
+  const badge = {model: team ? "" : {ChatGPT: "GPT", Claude: "C", Gemini: "G"}[model]};
+  const progress = message(team ? "AI 세자매" : model, connection ? "답변을 기다리는 중…" : "예시 모드", badge);
   try {
     if (!connection) {
       if (currentMode === "team") {
         const answers = Object.fromEntries(members.map(name => [name, examples[name]]));
-        message("최갱 · 공동 질문 예시", "이 답변은 마케팅 보고서를 주제로 작성한 예시입니다. 실제 질문의 답변을 받으려면 서버를 연결하세요.", {answers: {...answers, ...manual}});
+        message("AI 세자매 · 공동 질문 예시", "이 답변은 마케팅 보고서를 주제로 작성한 예시입니다. 실제 질문의 답변을 받으려면 서버를 연결하세요.", {answers: {...answers, ...manual}});
       }
-      else message(model + " · 예시", examples[model]);
+      else message(model + " · 예시", examples[model], badge);
       return;
     }
     const result = await callServer(connection, "/api/chat", {mode: currentMode, question, model, members, manual, history});
     progress.textContent = currentMode === "team" ? "공동 질문 처리 완료" : "응답 수신";
-    const sender = currentMode === "team" ? "최갱 · 최종 결론" : currentMode === "chat" ? "최갱 · " + model : model;
-    message(sender, result.final || "답변을 받지 못했습니다. 상세보기를 확인하세요.", result);
+    const sender = team ? "AI 세자매 · 최종 결론" : model;
+    message(sender, result.final || "답변을 받지 못했습니다. 상세보기를 확인하세요.", {...result, ...badge});
     if (currentMode === "chat" && result.final) {
       history = [...history, {role: "user", content: question}, {role: "assistant", content: result.final}].slice(-12);
     }

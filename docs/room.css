@@ -29,6 +29,8 @@ h2 { margin: 4px 0 9px; font-size: 1.05rem; }
 .row { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 12px; }
 .row.user { flex-direction: row-reverse; }
 .avatar { flex: none; width: 39px; height: 39px; border-radius: 10px; }
+.avatar.host { object-position: center; }
+.avatar.ai { display: grid; place-items: center; background: #cfe6ff; border: 1px solid #9bbddd; color: #1c5084; font-size: .72rem; font-weight: bold; }
 .message { max-width: min(83%, 470px); min-width: 0; }
 .sender { display: block; margin: 0 0 3px; font-weight: bold; font-size: .83rem; }
 .user .sender { text-align: right; }
