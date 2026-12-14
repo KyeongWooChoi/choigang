@@ -107,12 +107,9 @@ h2 { margin: 4px 0 9px; font-size: 1.05rem; }
 .bubble details { margin-top: 8px; font-size: .86rem; }
 summary { cursor: pointer; }
 .bubble details p { margin: 8px 0; }
-#composer { padding: 4px 6px 6px; flex: none; }
-.modes, .send { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-.modes { gap: 3px; font-size: clamp(.60rem, 2.9cqw, .8rem); }
-.modes label { border: 1px solid #a2c4e4; border-radius: 8px; padding: 4px; background: #f4faff; }
-.modes input { margin: 0 3px; accent-color: #1268ac; }
-#status { margin: 5px 0; min-height: 1.15em; font-size: .8rem; }
+#composer { padding: 0 6px 6px; flex: none; }
+#status { margin: 4px 0 0; font-size: .8rem; }
+#status:empty { display: none; }
 #voice-status { margin: 4px 0; font-size: .8rem; color: #244f78; }
 textarea, dialog input { font: inherit; color: inherit; padding: 9px; border: 1px solid #9bbddd; border-radius: 12px; background: #fbfdff; min-width: 0; }
 .send textarea { flex: 1; height: clamp(34px, 13cqw, 58px); resize: none; }
@@ -156,7 +153,7 @@ dialog .remember { display: flex; align-items: center; }
   border-color: var(--dark-border);
 }
 [data-skin="dark"] dialog::backdrop { background: #000a; }
-[data-skin="dark"] :is(button, select, textarea, dialog input, .history-search input, .modes label, .account-bar a, #skin-options label, .archive-item, .portrait-slot) {
+[data-skin="dark"] :is(button, select, textarea, dialog input, .history-search input, .account-bar a, #skin-options label, .archive-item, .portrait-slot) {
   background: var(--dark-control);
   border-color: var(--dark-border);
   color: inherit;
@@ -180,3 +177,5 @@ dialog .remember { display: flex; align-items: center; }
 [data-skin="dark"] .title-tools button[aria-pressed="true"] { color: #ff9bab; }
 [data-skin="dark"] #send { background: #294766; border-color: #5d88b5; }
 [data-skin="dark"] #send:hover { background: #365d84; }
+
+#manual { margin-top: 10px; font-size: .8rem; }

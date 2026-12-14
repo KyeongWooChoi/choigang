@@ -12,7 +12,6 @@ const examples = {
   Claude: "보고서를 캠페인 실적과 다음 주 실험 계획으로 구성하세요.",
   Gemini: "SNS 소재 두 가지를 시험하고 클릭률과 전환율을 비교하세요."
 };
-const modes = {chat: "일반 대화", single: "단일 AI 질문", team: "공동 질문"};
 const storageKey = "choigang.connection.v1";
 const hostedOrigin = "https://choigang.onrender.com";
 const pages = location.hostname === "kyeongwoochoi.github.io";
@@ -23,7 +22,6 @@ let draft = null;
 let connection = null;
 let remembered = readConnection();
 let busy = false;
-const mode = () => document.querySelector('input[name="mode"]:checked').value;
 
 function element(tag, text, className) {
   const value = document.createElement(tag);
@@ -204,18 +202,9 @@ window.addEventListener("pagehide", () => {
 const activeMembers = () => Object.keys(selected).filter(name => selected[name].check.checked && selected[name].available);
 
 function updateParticipation() {
-  const members = activeMembers();
   const checked = Object.keys(selected).filter(name => selected[name].check.checked);
   for (const member of Object.values(selected)) {
     member.state.textContent = member.check.checked ? "온라인" : "오프라인";
-  }
-  const dropdown = get("model");
-  const previous = dropdown.value;
-  dropdown.replaceChildren(...members.map(name => new Option(displayName(name), name)));
-  if (members.includes(previous)) dropdown.value = previous;
-  if (!members.length) {
-    dropdown.add(new Option("참여 AI 선택", ""));
-    dropdown.value = "";
   }
   get("participant-count").textContent = checked.length + 1;
   const unavailable = checked.filter(name => !selected[name].available);
@@ -514,10 +503,8 @@ get("workbox").onclick = () => {
   roomMenu.hidePopover();
   workbox.open();
 };
-get("composer").addEventListener("change", () => {
-  get("manual").hidden = mode() !== "team";
-});
 get("manual").onclick = () => {
+  get("workbox-dialog").close();
   const question = get("question").value.trim();
   get("manual-hint").textContent = question
     ? "각 앱에 입력창과 같은 질문을 보내고 답변을 붙여 넣으세요."
@@ -549,13 +536,14 @@ get("composer").addEventListener("submit", async event => {
   const currentInput = get("question").value;
   const question = currentInput.trim();
   const files = attachmentArchive.pendingFiles();
-  const currentMode = mode();
   const submittedAt = new Date();
-  const model = get("model").value;
   const members = activeMembers();
-  const manual = currentMode === "team" && draft?.question === question ? draft.answers : {};
+  const [model] = members;
+  const manual = draft?.question === question ? draft.answers : {};
+  const team = members.length > 1 || Object.keys(manual).length > 0;
+  const currentMode = team ? "team" : "chat";
   if (!question && !files.length) return;
-  if (question && !members.includes(model)) {
+  if (question && !model) {
     get("status").textContent = "참여 인원에서 대화할 AI를 먼저 체크하세요.";
     return;
   }
@@ -572,19 +560,18 @@ get("composer").addEventListener("submit", async event => {
   }
   if (get("question").value === currentInput) get("question").value = "";
   attachmentArchive.markSent(files);
-  message("최갱 · " + modes[currentMode], question, {user: true, attachments});
+  message("최갱", question, {user: true, attachments});
   if (!question) {
     busy = get("send").disabled = get("connect").disabled = false;
     get("status").textContent = "첨부를 기록에 보관했습니다.";
     return;
   }
-  const team = currentMode === "team";
   const nickname = displayName(model);
   const badge = {model: team ? "" : nickname};
   const progress = message(team ? "AI 세자매" : nickname, connection ? "답변을 기다리는 중…" : "예시 모드", badge);
   try {
     if (!connection) {
-      if (currentMode === "team") {
+      if (team) {
         const answers = Object.fromEntries(members.map(name => [name, examples[name]]));
         message("AI 세자매 · 공동 질문 예시", "이 답변은 마케팅 보고서를 주제로 작성한 예시입니다. 실제 질문의 답변을 받으려면 서버를 연결하세요.", {answers: {...answers, ...manual}});
       }
@@ -592,7 +579,7 @@ get("composer").addEventListener("submit", async event => {
       return;
     }
     const result = await callServer(connection, "/api/chat", {mode: currentMode, question, model, members, manual, history});
-    progress.textContent = currentMode === "team" ? "공동 질문 처리 완료" : "응답 수신";
+    progress.textContent = team ? "응답 수신 완료" : "응답 수신";
     const sender = team ? "AI 세자매 · 최종 결론" : nickname;
     message(sender, result.final || "답변을 받지 못했습니다. 상세보기를 확인하세요.", {...result, ...badge});
     if (currentMode === "chat" && result.final) {

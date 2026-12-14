@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#8fbdf2">
   <title>최갱 · AI 대화방</title>
-  <link rel="stylesheet" href="./room.css?v=skin-1">
+  <link rel="stylesheet" href="./room.css?v=composer-1">
   <script src="./attachment-archive.js?v=workbox-1" defer></script>
   <script src="./workbox.js?v=1" defer></script>
-  <script src="./room.js?v=skin-1" defer></script>
+  <script src="./room.js?v=composer-1" defer></script>
   <script src="./chat-tools.js?v=chat-tools-1" defer></script>
 </head>
 <body>
@@ -50,21 +50,16 @@
       </aside>
     </div>
     <form id="composer">
-      <div class="modes">
-        <label><input type="radio" name="mode" value="chat" checked>일반 대화</label>
-        <label><input type="radio" name="mode" value="single">단일 AI 질문</label>
-        <label><input type="radio" name="mode" value="team">공동 질문</label>
-        <label>모델 <select id="model" name="model"></select></label>
-        <button id="manual" type="button" hidden>뮤즈 · 피클 답변 추가</button>
+      <div class="send">
+        <button type="button" id="attach" aria-label="파일 첨부" title="사진·동영상 또는 파일 첨부">＋</button>
+        <textarea id="question" name="question" aria-label="메시지" placeholder="메시지를 입력하세요…" maxlength="8000"></textarea>
+        <button type="submit" id="send" aria-label="보내기">➤</button>
       </div>
       <p id="status" role="status"></p>
       <p id="voice-status" role="status" hidden></p>
       <div id="pending-files" class="attachment-chips" hidden></div>
       <p id="attachment-note" class="archive-note" hidden>첨부 원본은 기록에 보관됩니다. AI에는 질문 텍스트가 전송됩니다.</p>
       <input id="attachment-input" type="file" multiple hidden>
-      <div class="send"><button type="button" id="attach" aria-label="파일 첨부" title="사진·동영상 또는 파일 첨부">＋</button>
-      <textarea id="question" name="question" placeholder="메시지를 입력하세요…" maxlength="8000"></textarea>
-      <button type="submit" id="send" aria-label="보내기">➤</button></div>
     </form>
   </main>
   <div id="room-menu" popover aria-label="최갱 더보기">
@@ -132,6 +127,7 @@
     <p class="archive-note">완료된 질문과 답변의 PDF가 이 브라우저에 저장됩니다.</p>
     <p id="workbox-status" role="status"></p>
     <ul id="workbox-list"></ul>
+    <button id="manual" type="button" aria-haspopup="dialog" aria-controls="manual-dialog">뮤즈 · 피클 답변 추가</button>
   </dialog>
   <dialog id="manual-dialog">
     <form method="dialog"><h2>뮤즈 · 피클 답변 추가</h2>
