@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#8fbdf2">
   <title>최갱 · AI 대화방</title>
-  <link rel="stylesheet" href="./room.css?v=history-side-2">
+  <link rel="stylesheet" href="./room.css?v=participants-side-1">
   <script src="./attachment-archive.js?v=history-side-1" defer></script>
-  <script src="./room.js?v=history-side-2" defer></script>
+  <script src="./room.js?v=participants-side-1" defer></script>
   <script src="./chat-tools.js?v=chat-tools-1" defer></script>
 </head>
 <body>
@@ -23,7 +23,7 @@
         </div>
       </div>
       <div class="participant-strip">
-        <button id="participants" type="button" aria-haspopup="dialog" aria-controls="participant-dialog">
+        <button id="participants" type="button" aria-expanded="false" aria-controls="participant-panel">
           <span aria-hidden="true">👤</span> 참여 인원 <span id="participant-count" aria-live="polite">1</span>명
         </button>
       </div>
@@ -40,6 +40,13 @@
     </form>
     <div class="body">
       <section id="messages" aria-label="대화 기록" role="log" tabindex="0"></section>
+      <aside id="participant-panel" aria-labelledby="participant-title" hidden>
+        <div class="participant-heading"><h2 id="participant-title">대화방 참여자</h2><button id="close-participants" type="button">닫기</button></div>
+        <div class="participant-host"><img src="./assets/choigaeng.png" alt=""><strong>최갱</strong><span>주최자</span></div>
+        <h3>AI 세자매</h3>
+        <div id="members"></div>
+        <p id="participant-note" class="participant-note" role="status" hidden></p>
+      </aside>
     </div>
     <form id="composer">
       <div class="modes">
@@ -93,15 +100,6 @@
       </form>
     </section>
     <p id="github-unavailable" hidden>GitHub 로그인은 공개 최갱에서 사용할 수 있습니다.</p>
-  </dialog>
-  <dialog id="participant-dialog" aria-labelledby="participant-title">
-    <form method="dialog">
-      <div class="participant-heading"><h2 id="participant-title">대화방 참여자</h2><button type="submit">닫기</button></div>
-      <div class="participant-host"><img src="./assets/choigaeng.png" alt=""><strong>최갱</strong><span>주최자</span></div>
-      <h3>AI 세자매</h3>
-      <div id="members"></div>
-      <p id="participant-note" class="participant-note" role="status" hidden></p>
-    </form>
   </dialog>
   <dialog id="settings">
     <form method="dialog"><h2>AI 서버 연결</h2>

@@ -84,11 +84,25 @@ for (const [id, {name, image}] of Object.entries(providers)) {
     member.picked = check.checked;
     updateParticipation();
   });
-  slot.append(frame, state, check);
+  frame.append(state, check);
+  slot.append(frame);
   card.append(slot);
   get("members").append(card);
 }
-get("participants").onclick = () => get("participant-dialog").showModal();
+const participantsButton = get("participants");
+const participantPanel = get("participant-panel");
+
+function showParticipants(open) {
+  participantPanel.hidden = !open;
+  participantsButton.setAttribute("aria-expanded", String(open));
+  (open ? get("close-participants") : participantsButton).focus();
+}
+
+participantsButton.onclick = () => showParticipants(participantPanel.hidden);
+get("close-participants").onclick = () => showParticipants(false);
+participantPanel.addEventListener("keydown", event => {
+  if (event.key === "Escape") showParticipants(false);
+});
 
 const activeMembers = () => Object.keys(selected).filter(name => selected[name].check.checked && selected[name].available);
 
