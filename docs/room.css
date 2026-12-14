@@ -8,9 +8,12 @@ header { flex: none; overflow: hidden; background: var(--title-blue); }
 .participant-strip { display: flex; align-items: center; padding: 0 7px 2px; background: var(--title-blue); }
 #participants { padding: 3px 6px; border-color: transparent; background: transparent; color: #25476c; font-size: .75rem; }
 #participants:hover, #participants:focus-visible { border-color: #9bbddd; background: #f3f9ff; }
-.account-bar { flex: none; padding: 3px 8px; text-align: right; font-size: clamp(.65rem, 3.25cqw, .85rem); }
+.account-bar { margin-top: 10px; border: 1px solid #bed7ed; border-radius: 9px; padding: 9px; background: #e4f1ff; font-size: .82rem; }
+.account-bar p { margin: 0 0 7px; }
 .account-bar a { display: inline-block; border: 1px solid #85b1d9; border-radius: 8px; padding: 4px 8px; background: #f4faff; color: inherit; text-decoration: none; }
 .account-bar button { margin-left: 5px; padding: 3px 6px; }
+.room-menu-actions { display: grid; gap: 6px; margin-top: 10px; }
+.room-menu-actions button { text-align: left; }
 .portrait, .avatar { object-fit: cover; object-position: 48% 20%; background: #93bfe8; }
 .portrait { width: 27px; aspect-ratio: 1; border: 1px solid #386d9e; border-radius: 6px; object-position: center; }
 .title-identity h1 { margin: 0; font-size: 1rem; color: #102d71; }
@@ -26,6 +29,7 @@ header { flex: none; overflow: hidden; background: var(--title-blue); }
 .icon-mic::before { left: 6px; top: 0; width: 5px; height: 10px; border-radius: 5px; background: currentColor; box-shadow: 0 6px 0 -1px currentColor; }
 .icon-mic::after { left: 3px; top: 5px; width: 9px; height: 7px; border: 1.5px solid currentColor; border-top: 0; border-radius: 0 0 8px 8px; }
 .icon-refresh { font-size: 1.05rem; font-weight: bold; line-height: 1; }
+.icon-menu { width: 15px; height: 2px; border-radius: 1px; background: currentColor; box-shadow: 0 -5px 0 currentColor, 0 5px 0 currentColor; }
 nav { display: flex; align-items: center; gap: min(1cqw, 5px); padding: min(.6cqw, 3px) min(1.8cqw, 8px); border-block: 1px solid #93bae2; background: linear-gradient(#f6fbff, #cfe3fb); }
 nav button { flex: none; padding: min(.95cqw, 5px) min(1.4cqw, 8px); border: 1px solid transparent; border-radius: 6px; background: transparent; color: #132c5e; font-size: clamp(.6rem, 3.2cqw, .95rem); font-weight: bold; white-space: nowrap; }
 nav button:hover, nav button:focus-visible { background: #e8f4ff; border-color: #9bbddd; }

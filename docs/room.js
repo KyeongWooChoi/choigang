@@ -195,7 +195,7 @@ async function restoreGitHubLogin() {
       return false;
     }
     get("account-bar").hidden = false;
-    get("github-login").hidden = session.signedIn;
+    get("github-sign-in").hidden = session.signedIn;
     get("github-logout").hidden = !session.signedIn;
     if (session.signedIn) {
       const health = await callServer(config, "/api/providers");
@@ -223,15 +223,18 @@ async function restoreGitHubLogin() {
 }
 
 get("connect").onclick = () => {
-  if (connection && !connection.token) {
-    get("status").textContent = "GitHub 로그인으로 연결되어 있습니다. 연결을 바꾸려면 로그아웃하세요.";
-    return;
-  }
+  get("room-menu").close();
+  const githubSession = Boolean(connection && !connection.token);
+  get("settings-description").textContent = githubSession
+    ? "GitHub 로그인으로 AI 서버에 연결되어 있습니다."
+    : "연결을 비워 두면 예시 모드로 작동합니다.";
+  get("server-fields").hidden = githubSession;
+  get("settings-confirm").hidden = githubSession;
   get("endpoint").value = connection?.origin || remembered?.origin || defaultOrigin;
   get("token").value = "";
   get("token").placeholder = connection || remembered ? "같은 서버의 기존 토큰을 사용하려면 비워 두세요" : "";
   get("remember").checked = Boolean(remembered || !connection);
-  get("forget-connection").hidden = !(connection || remembered);
+  get("forget-connection").hidden = githubSession || !(connection || remembered);
   get("setting-error").textContent = "";
   get("settings").showModal();
 };
@@ -296,11 +299,14 @@ get("demo").onclick = () => {
 };
 get("focus-chat").onclick = () => get("question").focus();
 get("refresh").onclick = () => location.reload();
+get("open-room-menu").onclick = () => get("room-menu").showModal();
 get("view-history").onclick = () => {
+  get("room-menu").close();
   get("history-text").textContent = get("messages").innerText;
   get("history-dialog").showModal();
 };
 get("workbox").onclick = () => {
+  get("room-menu").close();
   document.querySelector('input[value="team"]').checked = true;
   get("manual").hidden = false;
   get("manual").click();
