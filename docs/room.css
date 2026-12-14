@@ -74,8 +74,10 @@ h2 { margin: 4px 0 9px; font-size: 1.05rem; }
 #participant-panel { flex: none; width: min(298px, calc(100% - 8px)); overflow: auto; padding: 10px; border: 1px solid #9bbddd; border-radius: 10px; background: #eff7ff; }
 #close-participants { font-size: .75rem; padding: 4px 8px; }
 @container (max-width: 575px) {
-  #participant-panel { position: absolute; z-index: 1; inset: 4px 4px 4px auto; box-shadow: 0 4px 16px #193d6d42; }
+  #participant-panel { width: min(58%, 298px); }
 }
+.participant-window { padding: 6px; }
+.participant-window #participant-panel { width: 100%; max-height: calc(100dvh - 12px); }
 #participant-panel h3 { font-size: .9rem; margin: 6px 0; }
 .participant-note { margin: 8px 0 0; color: #3e5876; font-size: .75rem; }
 #members { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; text-align: center; }

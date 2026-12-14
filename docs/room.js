@@ -69,7 +69,7 @@ for (const [id, {name, image}] of Object.entries(providers)) {
   const slot = element("div", "", "portrait-slot");
   const frame = element("div", "", "portrait-frame");
   const portrait = element("img");
-  portrait.src = "./assets/" + image + ".png";
+  portrait.src = new URL("./assets/" + image + ".png", document.baseURI).href;
   portrait.alt = name;
   const nameplate = element("span", name, "member-name");
   nameplate.setAttribute("aria-hidden", "true");
@@ -91,17 +91,74 @@ for (const [id, {name, image}] of Object.entries(providers)) {
 }
 const participantsButton = get("participants");
 const participantPanel = get("participant-panel");
+const participantHome = participantPanel.parentElement;
+const participantNote = get("participant-note");
+const closeParticipantsButton = get("close-participants");
+const participantHostImage = participantPanel.querySelector(".participant-host img");
+participantHostImage.src = participantHostImage.src;
+let participantWindow = null;
 
-function showParticipants(open) {
-  participantPanel.hidden = !open;
-  participantsButton.setAttribute("aria-expanded", String(open));
-  (open ? get("close-participants") : participantsButton).focus();
+function restoreParticipants() {
+  participantHome.append(participantPanel);
+  participantPanel.hidden = true;
+  participantsButton.setAttribute("aria-expanded", "false");
+  participantWindow = null;
 }
 
-participantsButton.onclick = () => showParticipants(participantPanel.hidden);
-get("close-participants").onclick = () => showParticipants(false);
+function closeParticipants() {
+  const popup = participantWindow;
+  restoreParticipants();
+  popup?.close();
+  participantsButton.focus();
+}
+
+function openParticipants() {
+  if (matchMedia("(any-pointer: fine)").matches) {
+    const width = 314;
+    const height = Math.min(620, screen.availHeight);
+    const left = screenX + outerWidth + 8;
+    const popup = window.open("", "_blank",
+      `popup,width=${width},height=${height},left=${left},top=${screenY}`);
+    if (popup) {
+      participantWindow = popup;
+      const doc = popup.document;
+      doc.documentElement.lang = "ko";
+      doc.title = "최갱 · 대화방 참여자";
+      doc.body.className = "participant-window";
+      const styles = doc.createElement("link");
+      styles.rel = "stylesheet";
+      styles.href = document.querySelector('link[rel="stylesheet"]').href;
+      doc.head.append(styles);
+      doc.body.append(participantPanel);
+      popup.addEventListener("pagehide", () => {
+        if (participantWindow === popup) restoreParticipants();
+      }, {once: true});
+      popup.focus();
+    }
+  }
+  participantPanel.hidden = false;
+  participantsButton.setAttribute("aria-expanded", "true");
+  closeParticipantsButton.focus();
+}
+
+participantsButton.onclick = () => {
+  if (participantWindow?.closed) restoreParticipants();
+  if (participantPanel.hidden) openParticipants();
+  else closeParticipants();
+};
+closeParticipantsButton.onclick = closeParticipants;
 participantPanel.addEventListener("keydown", event => {
-  if (event.key === "Escape") showParticipants(false);
+  if (event.key === "Escape") closeParticipants();
+});
+window.addEventListener("focus", () => {
+  if (participantWindow?.closed) restoreParticipants();
+});
+window.addEventListener("pagehide", () => {
+  const popup = participantWindow;
+  if (popup) {
+    restoreParticipants();
+    popup.close();
+  }
 });
 
 const activeMembers = () => Object.keys(selected).filter(name => selected[name].check.checked && selected[name].available);
@@ -122,7 +179,7 @@ function updateParticipation() {
   }
   get("participant-count").textContent = checked.length + 1;
   const unavailable = checked.filter(name => !selected[name].available);
-  const note = get("participant-note");
+  const note = participantNote;
   note.hidden = !unavailable.length;
   note.textContent = unavailable.length
     ? unavailable.map(displayName).join("·") + (connection ? "의 실제 답변을 받으려면 API 키를 연결하세요." : "의 실제 답변을 받으려면 AI 서버에 연결하세요.")
