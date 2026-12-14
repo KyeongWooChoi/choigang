@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#8fbdf2">
   <title>최갱 · AI 대화방</title>
-  <link rel="stylesheet" href="./room.css?v=attachments-1">
-  <script src="./attachment-archive.js?v=attachments-1" defer></script>
-  <script src="./room.js?v=attachments-1" defer></script>
+  <link rel="stylesheet" href="./room.css?v=history-side-1">
+  <script src="./attachment-archive.js?v=history-side-1" defer></script>
+  <script src="./room.js?v=history-side-1" defer></script>
   <script src="./chat-tools.js?v=chat-tools-1" defer></script>
 </head>
 <body>
@@ -61,9 +61,24 @@
   </main>
   <div id="room-menu" popover aria-label="최갱 더보기">
     <button id="open-github" type="button" aria-haspopup="dialog" aria-controls="github-dialog">GitHub 로그인</button>
-    <button id="view-history" type="button" aria-haspopup="dialog" aria-controls="history-dialog">기록</button>
+    <button id="view-history" type="button" aria-expanded="false" aria-controls="history-panel">기록</button>
     <button id="workbox" type="button" aria-haspopup="dialog" aria-controls="manual-dialog">작업함</button>
     <button id="connect" type="button" aria-haspopup="dialog" aria-controls="settings">설정</button>
+    <section id="history-panel" aria-labelledby="history-title" hidden>
+      <div class="archive-body">
+        <h2 id="history-title">기록</h2>
+        <p class="archive-note">이 브라우저에 보관됩니다. 30일이 지나면 자동으로 정리합니다.</p>
+        <div class="archive-tabs" aria-label="기록 종류">
+          <button type="button" data-archive-kind="media" aria-pressed="true">사진/동영상</button>
+          <button type="button" data-archive-kind="file" aria-pressed="false">파일</button>
+          <button type="button" data-archive-kind="link" aria-pressed="false">링크</button>
+        </div>
+        <div id="archive-list" aria-live="polite"></div>
+        <details><summary>현재 대화 기록</summary><pre id="history-text"></pre></details>
+        <button id="demo" type="button">예시 대화 추가</button>
+      </div>
+      <div class="archive-footer"><button id="close-history" type="button">닫기</button></div>
+    </section>
   </div>
   <dialog id="github-dialog" aria-labelledby="github-dialog-title">
     <div class="participant-heading">
@@ -111,20 +126,6 @@
         <label>피클 <textarea id="pickle" maxlength="8000"></textarea></label>
       </div>
       <button value="cancel">닫기</button><button id="manual-save" value="save">공동 질문에 추가</button>
-    </form>
-  </dialog>
-  <dialog id="history-dialog" aria-labelledby="history-title">
-    <form method="dialog">
-      <div class="participant-heading"><h2 id="history-title">기록</h2><button>닫기</button></div>
-      <p class="archive-note">이 브라우저에 보관됩니다. 30일이 지나면 자동으로 정리합니다.</p>
-      <div class="archive-tabs" aria-label="기록 종류">
-        <button type="button" data-archive-kind="media" aria-pressed="true">사진/동영상</button>
-        <button type="button" data-archive-kind="file" aria-pressed="false">파일</button>
-        <button type="button" data-archive-kind="link" aria-pressed="false">링크</button>
-      </div>
-      <div id="archive-list" aria-live="polite"></div>
-      <details><summary>현재 대화 기록</summary><pre id="history-text"></pre></details>
-      <button id="demo" type="button">예시 대화 추가</button>
     </form>
   </dialog>
   <dialog id="attachment-preview" aria-labelledby="preview-title">

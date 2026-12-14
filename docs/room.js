@@ -296,32 +296,53 @@ get("settings").querySelector("form").addEventListener("submit", async event => 
 
 get("demo").onclick = () => {
   showDemo();
-  get("history-dialog").close();
+  roomMenu.hidePopover();
 };
 get("focus-chat").onclick = () => get("question").focus();
 get("refresh").onclick = () => location.reload();
 const roomMenu = get("room-menu");
+const historyPanel = get("history-panel");
+const historyButton = get("view-history");
 function positionRoomMenu() {
   const anchor = get("open-room-menu").getBoundingClientRect();
   const screen = document.documentElement;
   const top = Math.ceil(anchor.bottom) + 4;
   const widthLimit = Math.max(1, screen.clientWidth - 12);
-  const heightLimit = Math.max(1, screen.clientHeight - top - 6 - 12);
-  const count = roomMenu.children.length;
+  const availableHeight = Math.max(1, screen.clientHeight - top - 18);
+  const expanded = !historyPanel.hidden;
+  const beside = expanded && widthLimit >= 274;
+  const gap = 6;
+  const historyWidth = Math.min(265, widthLimit - (beside ? 122 + gap : 0));
+  const menuLimit = beside ? widthLimit - historyWidth - gap : widthLimit;
+  const heightLimit = expanded && !beside ? Math.min(availableHeight, Math.max(90, availableHeight / 2)) : availableHeight;
+  const count = roomMenu.querySelectorAll(":scope > button").length;
   const rowsAtFullSize = Math.max(1, Math.floor(heightLimit / 36));
-  const columns = Math.min(Math.ceil(count / rowsAtFullSize), Math.max(1, Math.floor(widthLimit / 132)));
+  const columns = Math.min(Math.ceil(count / rowsAtFullSize), Math.max(1, Math.floor(menuLimit / 132)));
   const rows = Math.ceil(count / columns);
   const rowHeight = Math.min(36, Math.floor(heightLimit / rows));
-  const width = Math.min(widthLimit, Math.max(168, columns * 148 + 12));
+  const width = Math.min(menuLimit, Math.max(168, columns * 148 + 12));
+  const totalWidth = !expanded ? width : beside ? width + historyWidth + gap : Math.max(width, historyWidth);
   roomMenu.style.setProperty("--menu-top", top + "px");
-  roomMenu.style.setProperty("--menu-left", Math.max(6, Math.min(anchor.right - width, screen.clientWidth - width - 6)) + "px");
+  roomMenu.style.setProperty("--menu-left", Math.max(6, Math.min(anchor.right - totalWidth, screen.clientWidth - totalWidth - 6)) + "px");
   roomMenu.style.setProperty("--menu-width", width + "px");
   roomMenu.style.setProperty("--menu-rows", rows);
   roomMenu.style.setProperty("--menu-columns", columns);
   roomMenu.style.setProperty("--menu-row-height", rowHeight + "px");
+  if (expanded) {
+    const historyTop = beside ? Math.min(historyButton.offsetTop, Math.max(0, availableHeight - 180)) : roomMenu.offsetHeight + gap;
+    roomMenu.style.setProperty("--history-left", (beside ? width + gap : 0) + "px");
+    roomMenu.style.setProperty("--history-top", historyTop + "px");
+    roomMenu.style.setProperty("--history-width", historyWidth + "px");
+    roomMenu.style.setProperty("--history-height", Math.max(54, screen.clientHeight - top - historyTop - 8) + "px");
+  }
+}
+function hideHistory() {
+  historyPanel.hidden = true;
+  historyButton.setAttribute("aria-expanded", "false");
 }
 roomMenu.addEventListener("beforetoggle", event => {
   if (event.newState === "open") positionRoomMenu();
+  else hideHistory();
 });
 window.addEventListener("resize", () => {
   if (roomMenu.matches(":popover-open")) positionRoomMenu();
@@ -331,11 +352,23 @@ get("open-github").onclick = () => {
   get("github-unavailable").hidden = !get("account-bar").hidden;
   get("github-dialog").showModal();
 };
-get("view-history").onclick = () => {
-  roomMenu.hidePopover();
+historyButton.onclick = () => {
+  if (!historyPanel.hidden) {
+    hideHistory();
+    positionRoomMenu();
+    return;
+  }
   get("history-text").textContent = get("messages").innerText;
-  get("history-dialog").showModal();
+  historyPanel.hidden = false;
+  historyButton.setAttribute("aria-expanded", "true");
+  positionRoomMenu();
+  historyPanel.querySelector("[data-archive-kind]").focus();
   attachmentArchive.renderArchive();
+};
+get("close-history").onclick = () => {
+  hideHistory();
+  positionRoomMenu();
+  historyButton.focus();
 };
 get("workbox").onclick = () => {
   roomMenu.hidePopover();

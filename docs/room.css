@@ -12,11 +12,11 @@ header { flex: none; overflow: hidden; background: var(--title-blue); }
 .account-bar p { margin: 0 0 7px; }
 .account-bar a { display: inline-block; border: 1px solid #85b1d9; border-radius: 8px; padding: 4px 8px; background: #f4faff; color: inherit; text-decoration: none; }
 .account-bar button { margin-left: 5px; padding: 3px 6px; }
-#room-menu { position: fixed; inset: auto; top: var(--menu-top); left: var(--menu-left); width: var(--menu-width); margin: 0; padding: 5px; border: 1px solid #90b5d8; border-radius: 9px; background: #f8fbff; box-shadow: 0 4px 16px #193d6d42; }
+#room-menu { position: fixed; inset: auto; top: var(--menu-top); left: var(--menu-left); width: var(--menu-width); margin: 0; padding: 5px; overflow: visible; border: 1px solid #90b5d8; border-radius: 9px; background: #f8fbff; box-shadow: 0 4px 16px #193d6d42; }
 #room-menu:popover-open { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--menu-rows), var(--menu-row-height)); grid-template-columns: repeat(var(--menu-columns), minmax(0, 1fr)); }
-#room-menu button { display: flex; align-items: center; justify-content: space-between; text-align: left; min-width: 0; padding: 1px 8px; border: 0; border-radius: 5px; background: transparent; font-size: .84rem; white-space: nowrap; }
-#room-menu button::after { content: "›"; margin-left: 5px; color: #4a6a8a; }
-#room-menu button:hover, #room-menu button:focus-visible { background: #dceeff; }
+#room-menu > button { display: flex; align-items: center; justify-content: space-between; text-align: left; min-width: 0; padding: 1px 8px; border: 0; border-radius: 5px; background: transparent; font-size: .84rem; white-space: nowrap; }
+#room-menu > button::after { content: ""; width: 5px; height: 5px; margin-left: 5px; border-top: 1px solid #4a6a8a; border-right: 1px solid #4a6a8a; transform: rotate(45deg); }
+#room-menu > button:hover, #room-menu > button:focus-visible, #room-menu > button[aria-expanded="true"] { background: #dceeff; }
 .portrait, .avatar { object-fit: cover; object-position: 48% 20%; background: #93bfe8; }
 .portrait { width: 27px; aspect-ratio: 1; border: 1px solid #386d9e; border-radius: 6px; object-position: center; }
 .title-identity h1 { margin: 0; font-size: 1rem; color: #102d71; }
@@ -42,17 +42,20 @@ nav button:hover, nav button:focus-visible { background: #e8f4ff; border-color: 
 #search-result { white-space: nowrap; font-size: .72rem; }
 .search-hit .bubble { outline: 2px solid #e1ad2b; }
 .search-hit mark { background: #ffe478; color: #142e51; }
-#history-text { white-space: pre-wrap; overflow: auto; overflow-wrap: anywhere; max-height: 56vh; }
+#history-panel:not([hidden]) { position: absolute; z-index: 1; display: flex; flex-direction: column; top: var(--history-top); left: var(--history-left); width: var(--history-width); max-height: var(--history-height); border: 1px solid #90b5d8; border-radius: 9px; background: #f8fbff; box-shadow: 0 4px 16px #193d6d42; overflow: hidden; }
+.archive-body { min-height: 0; overflow: auto; padding: 10px; }
+.archive-footer { flex: none; display: flex; justify-content: flex-end; padding: 6px 8px; border-top: 1px solid #c7dbef; }
+#history-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .78rem; }
 .archive-note { margin: 8px 0; font-size: .8rem; color: #3e5876; }
-.archive-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-.archive-tabs button { font-size: .8rem; padding-inline: 3px; }
+.archive-tabs { display: grid; gap: 3px; }
+.archive-tabs button { font-size: .8rem; padding: 5px 7px; text-align: left; }
 .archive-tabs button[aria-pressed="true"] { background: #c8e4ff; border-color: #477aab; font-weight: bold; }
-#archive-list { display: grid; gap: 5px; margin: 8px 0; max-height: 48dvh; overflow: auto; }
+#archive-list { display: grid; gap: 5px; margin: 8px 0; }
 .archive-item, .archive-empty { min-width: 0; overflow-wrap: anywhere; text-align: left; padding: 6px; }
 .archive-item { color: #143f6a; border: 1px solid #acd0ef; border-radius: 7px; background: #f8fcff; font-size: .82rem; }
 .archive-item time { display: block; margin-top: 3px; color: #486783; font-size: .7rem; }
 .archive-empty { margin: 0; font-size: .8rem; }
-#history-dialog summary { margin: 6px 0; }
+#history-panel summary { margin: 6px 0; }
 #preview-title { overflow-wrap: anywhere; min-width: 0; }
 #preview-content img, #preview-content video { display: block; max-width: 100%; max-height: 55dvh; margin: 8px auto; }
 #preview-content a { display: inline-block; margin-top: 8px; color: #164b82; }

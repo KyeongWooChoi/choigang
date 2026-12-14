@@ -268,7 +268,7 @@ const attachmentArchive = (() => {
 
   function cleanup() {
     if (preview.open && previewExpires && previewExpires <= Date.now()) preview.close();
-    if (document.getElementById("history-dialog").open) renderArchive();
+    if (!document.getElementById("history-panel").hidden) renderArchive();
     else transact(recordStores, "readwrite", transaction => { purgeExpired(transaction, Date.now()); }).catch(() => {});
   }
 
