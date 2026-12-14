@@ -48,6 +48,7 @@ h2 { margin: 4px 0 9px; font-size: 1.05rem; }
 .member-toggle:checked { background: #58f0a0; border-color: #196447; }
 .member-toggle:checked::after { content: ""; width: 9px; height: 5px; border-left: 2px solid #124934; border-bottom: 2px solid #124934; transform: translateY(-1px) rotate(-45deg); }
 .member-toggle:focus-visible { outline: 2px solid #1668b3; outline-offset: 2px; }
+.member-toggle:disabled { background: #e5edf6; border-color: #a5b5c6; cursor: default; }
 .member small { background: #e5f3fd; padding: 1px; border-radius: 4px; font-size: .67rem; }
 .row { display: flex; flex-direction: row-reverse; gap: 4px; align-items: flex-start; margin: 0 0 10px; }
 .row.user { flex-direction: row; }

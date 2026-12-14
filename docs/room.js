@@ -75,31 +75,45 @@ for (const [id, {name, image}] of Object.entries(providers)) {
   frame.append(portrait, nameplate);
   const check = element("input", "", "member-toggle");
   check.type = "checkbox";
-  check.setAttribute("aria-label", name + " 공동 질문 참여");
+  check.setAttribute("aria-label", name + " 대화 참여");
   const state = element("small", "예시 모드");
-  const member = {check, state, available: false, userPicked: false};
+  const member = {check, state, available: false, picked: null};
   selected[id] = member;
-  check.addEventListener("change", () => { member.userPicked = true; });
+  check.addEventListener("change", () => {
+    member.picked = check.checked;
+    updateParticipation();
+  });
   slot.append(frame, check);
   card.append(slot, state);
   get("members").append(card);
 }
-get("participant-count").textContent = Object.keys(providers).length + 1;
 get("participants").onclick = () => get("participant-dialog").showModal();
 
-function updateModels(available) {
+const activeMembers = () => Object.keys(selected).filter(name => selected[name].check.checked && selected[name].available);
+
+function updateParticipation() {
+  const members = activeMembers();
   const dropdown = get("model");
-  dropdown.replaceChildren();
+  const previous = dropdown.value;
+  dropdown.replaceChildren(...members.map(name => new Option(displayName(name), name)));
+  if (members.includes(previous)) dropdown.value = previous;
+  if (!members.length) {
+    dropdown.add(new Option("참여 AI 선택", ""));
+    dropdown.value = "";
+  }
+  get("participant-count").textContent = members.length + 1;
+}
+
+function updateModels(available) {
   for (const name of Object.keys(providers)) {
     const usable = available.includes(name);
-    dropdown.add(new Option(displayName(name), name, false, usable && !dropdown.value));
-    dropdown.options[dropdown.options.length - 1].disabled = !usable;
     const member = selected[name];
+    member.check.checked = usable && (member.picked ?? true);
+    member.check.disabled = !usable;
     member.available = usable;
-    if (!member.userPicked) member.check.checked = usable;
     member.state.textContent = connection ? (usable ? "참여 가능" : "키 필요") : "예시 모드";
   }
-  dropdown.value = available[0] || "";
+  updateParticipation();
 }
 
 function readConnection() {
@@ -331,11 +345,11 @@ get("composer").addEventListener("submit", async event => {
   const question = get("question").value.trim();
   const currentMode = mode();
   const model = get("model").value;
-  const members = Object.keys(selected).filter(name => selected[name].check.checked && selected[name].available);
+  const members = activeMembers();
   const manual = currentMode === "team" && draft?.question === question ? draft.answers : {};
-  if (!question || !model) return;
-  if (currentMode === "team" && !members.length && !Object.keys(manual).length) {
-    get("status").textContent = "공동 질문 참여 AI를 선택하거나 답변을 추가하세요.";
+  if (!question) return;
+  if (!members.includes(model)) {
+    get("status").textContent = "참여 인원에서 대화할 AI를 먼저 체크하세요.";
     return;
   }
   busy = get("send").disabled = get("connect").disabled = true;

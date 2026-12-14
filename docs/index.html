@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#a6d2fa">
   <title>최갱 · AI 대화방</title>
-  <link rel="stylesheet" href="./room.css?v=member-cards-1">
-  <script src="./room.js?v=member-cards-1" defer></script>
+  <link rel="stylesheet" href="./room.css?v=selected-members-1">
+  <script src="./room.js?v=selected-members-1" defer></script>
 </head>
 <body>
   <main class="room">
@@ -17,7 +17,7 @@
       </div>
       <div class="participant-strip">
         <button id="participants" type="button" aria-haspopup="dialog" aria-controls="participant-dialog">
-          <span aria-hidden="true">👤</span> 참여 인원 <span id="participant-count"></span>명
+          <span aria-hidden="true">👤</span> 참여 인원 <span id="participant-count" aria-live="polite">1</span>명
         </button>
       </div>
       <nav aria-label="최갱 메뉴">

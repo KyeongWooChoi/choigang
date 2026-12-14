@@ -26,6 +26,13 @@ def chat(data):
         raise ValueError
     if not isinstance(model, str) or model not in SETTINGS:
         raise ValueError
+    members = data.get("members", [] if mode == "team" else [model])
+    if (
+        not isinstance(members, list) or len(members) > len(SETTINGS)
+        or not all(isinstance(name, str) and name in SETTINGS for name in members)
+        or model not in members
+    ):
+        raise ValueError
     if mode != "team":
         history = data.get("history", []) if mode == "chat" else []
         if not isinstance(history, list) or len(history) > 12:
@@ -40,13 +47,8 @@ def chat(data):
         final = ask(model, SETTINGS[model], instruction + ANSWER_RULE, question, history)
         return {"final": final}
 
-    members = data.get("members", [])
     manual = data.get("manual", {})
-    if not isinstance(members, list) or len(members) > len(SETTINGS) or not all(isinstance(name, str) and name in SETTINGS for name in members):
-        raise ValueError
     if not isinstance(manual, dict) or not all(name in ("뮤즈", "피클") and isinstance(text, str) and 0 < len(text.strip()) <= 8000 for name, text in manual.items()):
-        raise ValueError
-    if not members and not manual:
         raise ValueError
     final, answers, errors = compare(
         question, list(dict.fromkeys(members)), manual, SETTINGS, model, lambda _: None,
