@@ -53,3 +53,4 @@ textarea, dialog input { font: inherit; color: inherit; padding: 9px; border: 1p
 dialog { width: min(420px, 95vw); border: 2px solid #85b1d9; border-radius: 15px; background: #eff7ff; color: inherit; }
 dialog::backdrop { background: #122d5766; }
 dialog label { display: grid; margin: 9px 0; gap: 4px; }
+dialog .remember { display: flex; align-items: center; }

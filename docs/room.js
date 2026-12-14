@@ -8,10 +8,13 @@ const examples = {
   Gemini: "SNS 소재 두 가지를 시험하고 클릭률과 전환율을 비교하세요."
 };
 const modes = {chat: "일반 대화", single: "단일 AI 질문", team: "공동 질문"};
+const storageKey = "choigang.connection.v1";
+const defaultOrigin = location.hostname === "kyeongwoochoi.github.io" ? "https://choigang.onrender.com" : "";
 const selected = {};
 let history = [];
 let draft = null;
 let connection = null;
+let remembered = readConnection();
 let busy = false;
 const mode = () => document.querySelector('input[name="mode"]:checked').value;
 
@@ -81,8 +84,36 @@ function updateModels(available) {
   dropdown.value = available[0] || "";
 }
 
+function readConnection() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (typeof saved?.token === "string" && saved.token && typeof saved.origin === "string") {
+      const url = new URL(saved.origin);
+      if (url.origin === saved.origin && (url.protocol === "https:" || (url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)))) {
+        return saved;
+      }
+    }
+  } catch {
+    // Storage can be disabled in private or restricted browser contexts.
+  }
+  return null;
+}
+
+function saveConnection(value) {
+  try {
+    if (value) localStorage.setItem(storageKey, JSON.stringify(value));
+    else localStorage.removeItem(storageKey);
+    remembered = value;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function readyStatus() {
-  get("status").textContent = connection ? "AI 서버 연결됨" : "예시 모드 · 실제 AI에 질문하려면 연결 설정을 열어 주세요.";
+  get("status").textContent = connection ? "AI 서버 연결됨" :
+    remembered ? "저장한 연결을 확인할 수 없습니다. 연결 설정에서 다시 확인하세요." :
+      "예시 모드 · 실제 AI에 질문하려면 연결 설정을 열어 주세요.";
 }
 
 function showDemo() {
@@ -105,12 +136,27 @@ async function callServer(config, path, payload) {
 }
 
 get("connect").onclick = () => {
-  get("endpoint").value = connection?.origin || "";
-  get("token").value = connection?.token || "";
+  get("endpoint").value = connection?.origin || remembered?.origin || defaultOrigin;
+  get("token").value = "";
+  get("token").placeholder = connection || remembered ? "같은 서버의 기존 토큰을 사용하려면 비워 두세요" : "";
+  get("remember").checked = Boolean(remembered || !connection);
+  get("forget-connection").hidden = !(connection || remembered);
   get("setting-error").textContent = "";
   get("settings").showModal();
 };
 get("settings").querySelector("form").addEventListener("submit", async event => {
+  if (event.submitter?.value === "disconnect") {
+    connection = null;
+    history = [];
+    const cleared = saveConnection(null);
+    remembered = null;
+    get("token").value = "";
+    updateModels(Object.keys(providers));
+    get("send").disabled = false;
+    readyStatus();
+    if (!cleared) get("status").textContent = "연결을 해제했습니다. 저장된 연결을 지우려면 브라우저의 사이트 데이터를 삭제하세요.";
+    return;
+  }
   if (event.submitter?.value !== "save") {
     get("token").value = "";
     return;
@@ -120,24 +166,32 @@ get("settings").querySelector("form").addEventListener("submit", async event => 
   button.disabled = true;
   const endpoint = get("endpoint").value.trim();
   try {
+    let saved = true;
     if (endpoint) {
       const url = new URL(endpoint);
       const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
       if ((!local || url.protocol !== "http:") && url.protocol !== "https:") throw new Error("HTTPS 서버 주소를 입력하세요.");
       if (url.username || url.password || url.pathname !== "/" || url.search || url.hash) throw new Error("서버의 기본 주소를 입력하세요.");
-      const config = {origin: url.origin, token: get("token").value};
+      const prior = connection || remembered;
+      const token = get("token").value.trim() || (prior?.origin === url.origin ? prior.token : "");
+      if (!token) throw new Error("서버 접속 토큰을 입력하세요.");
+      const config = {origin: url.origin, token};
       const health = await callServer(config, "/api/providers");
       if (!health.providers?.length) throw new Error("서버에 연결된 AI API 키가 없습니다.");
       connection = config;
+      saved = saveConnection(get("remember").checked ? config : null);
       updateModels(health.providers);
     } else {
       connection = null;
+      saved = saveConnection(null);
       updateModels(Object.keys(providers));
     }
     history = [];
     get("token").value = "";
     get("settings").close();
+    get("send").disabled = false;
     readyStatus();
+    if (!saved) get("status").textContent = "브라우저가 연결 정보 저장을 허용하지 않습니다. 현재 탭에서만 설정이 적용됩니다.";
   } catch (error) {
     get("setting-error").textContent = error instanceof TypeError ? "서버 주소, 실행 상태와 CORS 허용 설정을 확인하세요." : error.message;
   } finally {
@@ -189,7 +243,7 @@ get("question").addEventListener("keydown", event => {
 
 get("composer").addEventListener("submit", async event => {
   event.preventDefault();
-  if (busy) return;
+  if (busy || (remembered && !connection)) return;
   const question = get("question").value.trim();
   const currentMode = mode();
   const model = get("model").value;
@@ -232,6 +286,27 @@ get("composer").addEventListener("submit", async event => {
   }
 });
 
-updateModels(Object.keys(providers));
-showDemo();
-readyStatus();
+async function initialize() {
+  if (!remembered) {
+    updateModels(Object.keys(providers));
+    showDemo();
+    readyStatus();
+    return;
+  }
+  get("send").disabled = get("connect").disabled = true;
+  get("status").textContent = "저장한 AI 서버 연결을 확인하는 중…";
+  try {
+    const health = await callServer(remembered, "/api/providers");
+    if (!health.providers?.length) throw new Error("등록한 AI API 키가 없습니다.");
+    connection = remembered;
+    updateModels(health.providers);
+  } catch {
+    updateModels([]);
+  } finally {
+    get("connect").disabled = false;
+    get("send").disabled = !connection;
+    readyStatus();
+  }
+}
+
+initialize();
