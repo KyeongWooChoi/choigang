@@ -5,13 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#a6d2fa">
   <title>최갱 · AI 대화방</title>
-  <link rel="stylesheet" href="./room.css?v=one-menu-1">
-  <script src="./room.js?v=refresh-1" defer></script>
+  <link rel="stylesheet" href="./room.css?v=fit-window-1">
+  <script src="./room.js?v=fit-window-1" defer></script>
 </head>
 <body>
   <main class="room">
     <header>
-      <div class="title-art"><img class="chrome" src="./assets/header.png" alt=""><img class="portrait" src="./assets/choigaeng.png" alt=""><h1>최갱 · AI 대화방</h1></div>
+      <div class="title-art">
+        <img class="chrome" src="./assets/header.png" alt=""><img class="portrait" src="./assets/choigaeng.png" alt=""><h1>최갱 · AI 대화방</h1>
+        <button id="expand" type="button" aria-label="전체 화면" title="전체 화면" hidden><span aria-hidden="true">⛶</span></button>
+      </div>
       <nav aria-label="최갱 메뉴">
         <button id="focus-chat" type="button">대화방</button>
         <button id="view-history" type="button">기록</button>
